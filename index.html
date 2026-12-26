@@ -58,7 +58,6 @@
       overflow-x: hidden;
     }
 
-    /* Scrollbar rapi & minimalis */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -74,7 +73,6 @@
       background: #94a3b8;
     }
 
-    /* Transisi smooth antar halaman & sidebar */
     .fade-in {
       animation: fadeIn 0.25s ease-out;
     }
@@ -89,7 +87,6 @@
       }
     }
 
-    /* Progress ring SVG animasi */
     .gauge-circle {
       transition: stroke-dashoffset 0.8s ease-in-out;
     }
@@ -97,17 +94,12 @@
 </head>
 <body class="antialiased">
 
-  <!-- =========================================================
-       TOAST NOTIFICATION CONTAINER (Pengganti alert/confirm)
-       ========================================================= -->
+  <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- =========================================================
-       LAYAR LOGIN PIN SEDERHANA
-       ========================================================= -->
+  <!-- LAYAR LOGIN PIN SEDERHANA -->
   <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-brand-600 via-brand-500 to-sky-500 p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-7 fade-in">
-      <!-- Logo -->
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl mb-3 shadow-inner">
           <i class="fa-solid fa-layer-group"></i>
@@ -116,7 +108,6 @@
         <p class="text-xs text-slate-500 mt-1">All-in-One Social Media Admin Dashboard</p>
       </div>
 
-      <!-- Form PIN -->
       <form id="login-form" class="space-y-4">
         <div>
           <label for="pin-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
@@ -163,7 +154,6 @@
         </button>
       </form>
 
-      <!-- Info Backend -->
       <div class="mt-5 pt-4 border-t border-slate-100 text-center">
         <p id="login-backend-status" class="text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
@@ -173,25 +163,17 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MAIN APP WRAPPER (Sidebar Putih + Konten Utama)
-       ========================================================= -->
+  <!-- MAIN APP WRAPPER -->
   <div id="app-wrapper" class="hidden min-h-screen flex">
 
     <!-- Overlay Sidebar Mobile -->
-    <div
-      id="sidebar-overlay"
-      class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"
-    ></div>
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
 
-    <!-- =======================================================
-         SIDEBAR NAVIGASI KIRI (Putih Bersih - Able Style)
-         ======================================================= -->
+    <!-- SIDEBAR NAVIGASI KIRI -->
     <aside
       id="sidebar"
       class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0"
     >
-      <!-- Logo Brand di Atas Sidebar (Biru menyatu dengan topbar) -->
       <div class="h-16 bg-brand-600 px-5 flex items-center justify-between text-white shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-sm">
@@ -199,16 +181,11 @@
           </div>
           <span class="font-bold text-lg tracking-tight">SocialHub</span>
         </div>
-        <button
-          id="close-sidebar-btn"
-          class="lg:hidden p-1.5 rounded-lg hover:bg-white/15 text-white"
-          aria-label="Tutup Menu"
-        >
+        <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg hover:bg-white/15 text-white" aria-label="Tutup Menu">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <!-- Profil Admin -->
       <div class="px-5 py-5 flex flex-col items-center text-center border-b border-slate-100">
         <img
           src="https://placehold.co/120x120/4083f2/ffffff?text=AD"
@@ -222,16 +199,12 @@
         </p>
       </div>
 
-      <!-- Menu Navigasi Vertikal (5 Modul Utama) -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-brand-600 mb-2">
           Navigasi Utama
         </p>
 
-        <button
-          data-page="overview"
-          class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition bg-brand-600 text-white shadow-sm"
-        >
+        <button data-page="overview" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition bg-brand-600 text-white shadow-sm">
           <span class="flex items-center gap-3">
             <i class="fa-solid fa-house w-4 text-center"></i>
             <span>Overview</span>
@@ -239,10 +212,7 @@
           <i class="fa-solid fa-chevron-right text-[10px] opacity-80"></i>
         </button>
 
-        <button
-          data-page="calendar"
-          class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100"
-        >
+        <button data-page="calendar" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
           <span class="flex items-center gap-3">
             <i class="fa-regular fa-calendar-days w-4 text-center"></i>
             <span>Content Calendar</span>
@@ -250,10 +220,7 @@
           <span id="nav-badge-schedule" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-brand-50 text-brand-600">4</span>
         </button>
 
-        <button
-          data-page="inbox"
-          class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100"
-        >
+        <button data-page="inbox" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
           <span class="flex items-center gap-3">
             <i class="fa-regular fa-comments w-4 text-center"></i>
             <span>Unified Inbox</span>
@@ -261,10 +228,7 @@
           <span id="nav-badge-inbox" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600">3</span>
         </button>
 
-        <button
-          data-page="ai"
-          class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100"
-        >
+        <button data-page="ai" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
           <span class="flex items-center gap-3">
             <i class="fa-solid fa-wand-magic-sparkles w-4 text-center"></i>
             <span>AI Assistant</span>
@@ -272,17 +236,13 @@
           <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600">PRO</span>
         </button>
 
-        <button
-          data-page="settings"
-          class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100"
-        >
+        <button data-page="settings" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
           <span class="flex items-center gap-3">
             <i class="fa-solid fa-gear w-4 text-center"></i>
             <span>Pengaturan</span>
           </span>
         </button>
 
-        <!-- Ringkasan Status 5 Platform -->
         <div class="pt-5 mt-4 border-t border-slate-100 px-3">
           <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">
             Platform Terhubung
@@ -292,37 +252,36 @@
               <span class="flex items-center gap-2 text-slate-600">
                 <i class="fa-brands fa-instagram text-pink-500 w-4 text-center"></i> Instagram
               </span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400" title="Terhubung"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </div>
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2 text-slate-600">
                 <i class="fa-brands fa-facebook text-blue-600 w-4 text-center"></i> Facebook
               </span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400" title="Terhubung"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </div>
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2 text-slate-600">
                 <i class="fa-brands fa-tiktok text-slate-900 w-4 text-center"></i> TikTok
               </span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400" title="Terhubung"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </div>
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2 text-slate-600">
                 <i class="fa-brands fa-youtube text-red-600 w-4 text-center"></i> YouTube
               </span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400" title="Terhubung"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </div>
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2 text-slate-600">
                 <i class="fa-brands fa-threads text-slate-800 w-4 text-center"></i> Threads
               </span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400" title="Terhubung"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </div>
           </div>
         </div>
       </nav>
 
-      <!-- Footer Sidebar -->
       <div class="p-3 border-t border-slate-100">
         <button
           id="logout-btn-sidebar"
@@ -334,23 +293,16 @@
       </div>
     </aside>
 
-    <!-- =======================================================
-         AREA KONTEN UTAMA (Topbar Biru + Hero + Isi Modul)
-         ======================================================= -->
+    <!-- AREA KONTEN UTAMA -->
     <div class="flex-1 flex flex-col min-w-0">
 
       <!-- TOPBAR BIRU -->
       <header class="h-16 bg-brand-600 text-white px-4 lg:px-7 flex items-center justify-between sticky top-0 z-20 shrink-0">
         <div class="flex items-center gap-3">
-          <button
-            id="open-sidebar-btn"
-            class="lg:hidden p-2 rounded-lg hover:bg-white/15"
-            aria-label="Buka Menu"
-          >
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg hover:bg-white/15" aria-label="Buka Menu">
             <i class="fa-solid fa-bars"></i>
           </button>
 
-          <!-- Search Box Ringkas -->
           <div class="hidden sm:flex items-center bg-white/15 hover:bg-white/20 transition rounded-lg px-3 py-1.5 w-64">
             <i class="fa-solid fa-magnifying-glass text-xs text-white/80 mr-2"></i>
             <input
@@ -363,57 +315,40 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
-          <!-- Indikator Model AI Aktif -->
           <button
             onclick="navigateTo('ai')"
             class="hidden md:flex items-center gap-1.5 text-[11px] font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full transition"
-            title="Klik untuk membuka AI Assistant"
           >
             <i class="fa-solid fa-sparkles text-amber-300"></i>
             <span id="topbar-ai-label">AI: Gemini</span>
           </button>
 
-          <!-- Tombol Sync Data -->
           <button
             id="sync-data-btn"
             class="flex items-center gap-1.5 text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition"
-            title="Sinkronkan Data dari Google Apps Script"
           >
             <i id="sync-icon" class="fa-solid fa-rotate text-xs"></i>
             <span class="hidden sm:inline">Sync Data</span>
           </button>
 
-          <!-- Notifikasi -->
-          <button
-            onclick="navigateTo('inbox')"
-            class="relative p-2 rounded-lg hover:bg-white/15 transition"
-            title="Unified Inbox"
-          >
+          <button onclick="navigateTo('inbox')" class="relative p-2 rounded-lg hover:bg-white/15 transition">
             <i class="fa-regular fa-bell"></i>
             <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-400 rounded-full ring-2 ring-brand-600"></span>
           </button>
 
-          <!-- Avatar Topbar -->
-          <button
-            onclick="navigateTo('settings')"
-            class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-white/15 transition"
-          >
-            <img
-              src="https://placehold.co/80x80/ffffff/3574e2?text=AD"
-              alt="Admin"
-              class="w-8 h-8 rounded-full object-cover"
-            />
+          <button onclick="navigateTo('settings')" class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-white/15 transition">
+            <img src="https://placehold.co/80x80/ffffff/3574e2?text=AD" alt="Admin" class="w-8 h-8 rounded-full object-cover" />
             <span class="hidden sm:inline text-xs font-medium">Admin</span>
           </button>
         </div>
       </header>
 
-      <!-- HERO BANNER BIRU (Menyatu dengan Topbar & Overlap KPI Card) -->
+      <!-- HERO BANNER BIRU -->
       <div class="bg-brand-600 text-white px-4 lg:px-7 pt-4 pb-16 relative">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h1 id="page-title" class="text-xl sm:text-2xl font-bold tracking-tight">Dashboard Overview</h1>
-            <p id="page-breadcrumb" class="text-xs text-blue-100 mt-1 flex items-center gap-1.5">
+            <p class="text-xs text-blue-100 mt-1 flex items-center gap-1.5">
               <i class="fa-solid fa-house text-[10px]"></i>
               <span>SocialHub AI</span>
               <i class="fa-solid fa-chevron-right text-[9px] opacity-70"></i>
@@ -429,17 +364,12 @@
         </div>
       </div>
 
-      <!-- KONTEN DINAMIS (Overlap ke atas hero banner) -->
+      <!-- KONTEN DINAMIS -->
       <main class="flex-1 px-4 lg:px-7 -mt-10 pb-10 relative z-10 max-w-[1440px] w-full mx-auto">
 
-        <!-- ===================================================
-             MODUL 1: UNIFIED OVERVIEW (BERANDA)
-             =================================================== -->
+        <!-- MODUL 1: OVERVIEW -->
         <section id="page-overview" class="page-section space-y-5 fade-in">
-
-          <!-- Baris 1: 4 Kartu KPI Utama (Overlap seperti referensi) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5">
-            <!-- KPI 1: Total Followers -->
             <div class="bg-white rounded-xl shadow-card p-5 flex items-center justify-between border border-slate-100">
               <div>
                 <p class="text-xs font-medium text-slate-500">Total Followers</p>
@@ -453,7 +383,6 @@
               </div>
             </div>
 
-            <!-- KPI 2: Total Views -->
             <div class="bg-white rounded-xl shadow-card p-5 flex items-center justify-between border border-slate-100">
               <div>
                 <p class="text-xs font-medium text-slate-500">Total Views (30 Hari)</p>
@@ -467,7 +396,6 @@
               </div>
             </div>
 
-            <!-- KPI 3: Engagement Rate -->
             <div class="bg-white rounded-xl shadow-card p-5 flex items-center justify-between border border-slate-100">
               <div>
                 <p class="text-xs font-medium text-slate-500">Avg. Engagement Rate</p>
@@ -481,7 +409,6 @@
               </div>
             </div>
 
-            <!-- KPI 4: Konten Terjadwal -->
             <div class="bg-white rounded-xl shadow-card p-5 flex items-center justify-between border border-slate-100">
               <div>
                 <p class="text-xs font-medium text-slate-500">Konten Terjadwal</p>
@@ -496,19 +423,14 @@
             </div>
           </div>
 
-          <!-- Baris 2: Grafik Pertumbuhan Lintas Platform (Kiri) + Ringkasan AI (Kanan) -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <!-- Grafik Area / Spline -->
             <div class="lg:col-span-2 bg-white rounded-xl shadow-card p-5 border border-slate-100">
               <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                   <h2 class="text-sm font-bold text-slate-800">Pertumbuhan Lintas Platform</h2>
                   <p class="text-xs text-slate-400">Perbandingan views (dalam ribuan) 7 bulan terakhir</p>
                 </div>
-                <select
-                  id="chart-metric-filter"
-                  class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
+                <select id="chart-metric-filter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
                   <option value="views">Views (K)</option>
                   <option value="followers">Pertumbuhan Followers</option>
                 </select>
@@ -518,7 +440,6 @@
               </div>
             </div>
 
-            <!-- Kartu Ringkasan Performa & Insight AI -->
             <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 flex flex-col justify-between">
               <div>
                 <div class="flex items-start justify-between gap-2 mb-3">
@@ -526,14 +447,11 @@
                     <h2 class="text-sm font-bold text-slate-800">AI Performance Insight</h2>
                     <p class="text-[11px] text-slate-400">Analisis otomatis • <span id="insight-ai-name">Gemini</span></p>
                   </div>
-                  <span class="px-2 py-0.5 text-[10px] font-semibold bg-brand-600 text-white rounded-md">
-                    AKTIF
-                  </span>
+                  <span class="px-2 py-0.5 text-[10px] font-semibold bg-brand-600 text-white rounded-md">AKTIF</span>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed mb-4">
                   Konten video pendek di <strong>TikTok</strong> dan <strong>Instagram Reels</strong> menyumbang <strong>64%</strong> dari total reach minggu ini. Jam posting paling optimal berada di rentang <strong>19:00 – 21:00 WIB</strong>.
                 </p>
-
                 <div class="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl mb-4">
                   <div>
                     <p class="text-[11px] text-slate-400">Best Platform</p>
@@ -554,10 +472,7 @@
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
                   <div class="h-full bg-brand-600 rounded-full" style="width: 75%"></div>
                 </div>
-                <button
-                  onclick="navigateTo('ai')"
-                  class="w-full py-2 text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition flex items-center justify-center gap-1.5"
-                >
+                <button onclick="navigateTo('ai')" class="w-full py-2 text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition flex items-center justify-center gap-1.5">
                   <i class="fa-solid fa-wand-magic-sparkles"></i>
                   <span>Tanya AI Lebih Detail</span>
                 </button>
@@ -565,27 +480,21 @@
             </div>
           </div>
 
-          <!-- Baris 3: Latest Updates (Kiri) + Account Health Score (Tengah) + Jadwal Terdekat (Kanan) -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <!-- Timeline Aktivitas Terbaru -->
             <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-bold text-slate-800">Aktivitas Terbaru</h2>
                 <span class="text-[11px] text-slate-400">Real-time</span>
               </div>
-              <div id="timeline-updates" class="space-y-4">
-                <!-- Diisi oleh JS -->
-              </div>
+              <div id="timeline-updates" class="space-y-4"></div>
             </div>
 
-            <!-- Radial / Gauge Account Health Score -->
             <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 flex flex-col items-center text-center justify-between">
               <div class="w-full flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-800">Account Health Score</h2>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-600">AI Score</span>
               </div>
 
-              <!-- SVG Radial Gauge -->
               <div class="relative w-36 h-36 my-2 flex items-center justify-center">
                 <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
                   <circle cx="60" cy="60" r="50" stroke="#e2e8f0" stroke-width="10" fill="none" />
@@ -620,15 +529,11 @@
                 </div>
               </div>
 
-              <button
-                onclick="navigateTo('ai')"
-                class="w-full py-2 text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg transition"
-              >
+              <button onclick="navigateTo('ai')" class="w-full py-2 text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg transition">
                 Lihat Rekomendasi AI
               </button>
             </div>
 
-            <!-- Daftar Jadwal Posting Terdekat -->
             <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-bold text-slate-800">Jadwal Terdekat</h2>
@@ -636,32 +541,24 @@
                   Lihat Semua
                 </button>
               </div>
-              <div id="upcoming-schedule-list" class="space-y-3.5">
-                <!-- Diisi oleh JS -->
-              </div>
+              <div id="upcoming-schedule-list" class="space-y-3.5"></div>
             </div>
           </div>
 
-          <!-- Baris 4: Tabel Performa Konten Terbaru -->
           <div class="bg-white rounded-xl shadow-card border border-slate-100 overflow-hidden">
             <div class="p-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
               <div>
                 <h2 class="text-sm font-bold text-slate-800">Performa Konten Terbaru</h2>
                 <p class="text-xs text-slate-400">Ringkasan postingan terbaik lintas platform</p>
               </div>
-              <div class="flex items-center gap-2">
-                <select
-                  id="perf-platform-filter"
-                  class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  <option value="all">Semua Platform</option>
-                  <option value="Instagram">Instagram</option>
-                  <option value="Facebook">Facebook</option>
-                  <option value="TikTok">TikTok</option>
-                  <option value="YouTube">YouTube</option>
-                  <option value="Threads">Threads</option>
-                </select>
-              </div>
+              <select id="perf-platform-filter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="all">Semua Platform</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Facebook">Facebook</option>
+                <option value="TikTok">TikTok</option>
+                <option value="YouTube">YouTube</option>
+                <option value="Threads">Threads</option>
+              </select>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
@@ -676,24 +573,17 @@
                     <th class="px-5 py-3 font-semibold">Tanggal</th>
                   </tr>
                 </thead>
-                <tbody id="performance-table-body" class="divide-y divide-slate-100">
-                  <!-- Diisi oleh JS -->
-                </tbody>
+                <tbody id="performance-table-body" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- ===================================================
-             MODUL 2: CONTENT MANAGER & CALENDAR
-             =================================================== -->
+        <!-- MODUL 2: CONTENT MANAGER & CALENDAR -->
         <section id="page-calendar" class="page-section hidden space-y-5 fade-in">
           <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <select
-                id="calendar-platform-filter"
-                class="text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500"
-              >
+              <select id="calendar-platform-filter" class="text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
                 <option value="all">Semua Platform</option>
                 <option value="Instagram">Instagram</option>
                 <option value="Facebook">Facebook</option>
@@ -701,10 +591,7 @@
                 <option value="YouTube">YouTube</option>
                 <option value="Threads">Threads</option>
               </select>
-              <select
-                id="calendar-status-filter"
-                class="text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500"
-              >
+              <select id="calendar-status-filter" class="text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
                 <option value="all">Semua Status</option>
                 <option value="Ide">Ide</option>
                 <option value="Draft">Draft</option>
@@ -712,24 +599,15 @@
                 <option value="Terbit">Terbit</option>
               </select>
             </div>
-            <button
-              id="open-add-content-btn"
-              class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5"
-            >
+            <button id="open-add-content-btn" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5">
               <i class="fa-solid fa-plus"></i>
               <span>Tambah Jadwal Konten</span>
             </button>
           </div>
-
-          <!-- Grid Kartu Konten -->
-          <div id="content-calendar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <!-- Diisi oleh JS -->
-          </div>
+          <div id="content-calendar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- ===================================================
-             MODUL 3: UNIFIED INBOX / KOMENTAR
-             =================================================== -->
+        <!-- MODUL 3: UNIFIED INBOX -->
         <section id="page-inbox" class="page-section hidden space-y-5 fade-in">
           <div class="bg-white rounded-xl shadow-card border border-slate-100 overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -737,32 +615,22 @@
                 <h2 class="text-sm font-bold text-slate-800">Unified Inbox & Komentar</h2>
                 <p class="text-xs text-slate-400">Kelola balasan komentar penting dari 5 platform di satu tempat</p>
               </div>
-              <div class="flex items-center gap-2">
-                <select
-                  id="inbox-platform-filter"
-                  class="text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  <option value="all">Semua Platform</option>
-                  <option value="Instagram">Instagram</option>
-                  <option value="Facebook">Facebook</option>
-                  <option value="TikTok">TikTok</option>
-                  <option value="YouTube">YouTube</option>
-                  <option value="Threads">Threads</option>
-                </select>
-              </div>
+              <select id="inbox-platform-filter" class="text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="all">Semua Platform</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Facebook">Facebook</option>
+                <option value="TikTok">TikTok</option>
+                <option value="YouTube">YouTube</option>
+                <option value="Threads">Threads</option>
+              </select>
             </div>
-            <div id="inbox-list" class="divide-y divide-slate-100">
-              <!-- Diisi oleh JS -->
-            </div>
+            <div id="inbox-list" class="divide-y divide-slate-100"></div>
           </div>
         </section>
 
-        <!-- ===================================================
-             MODUL 4: AI ASSISTANT & ANALYZER (Multi-AI Switcher)
-             =================================================== -->
+        <!-- MODUL 4: AI ASSISTANT -->
         <section id="page-ai" class="page-section hidden space-y-5 fade-in">
           <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
-            <!-- Panel Prompt Cepat & Pilihan Model -->
             <div class="lg:col-span-1 space-y-4">
               <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100">
                 <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Engine AI Aktif</h3>
@@ -803,7 +671,6 @@
               </div>
             </div>
 
-            <!-- Area Chat AI -->
             <div class="lg:col-span-3 bg-white rounded-xl shadow-card border border-slate-100 flex flex-col h-[540px]">
               <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -822,7 +689,6 @@
                 </button>
               </div>
 
-              <!-- Riwayat Chat -->
               <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50">
                 <div class="flex items-start gap-3">
                   <div class="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs shrink-0">
@@ -834,7 +700,6 @@
                 </div>
               </div>
 
-              <!-- Input Chat -->
               <form id="chat-form" class="p-3.5 border-t border-slate-100 bg-white flex items-center gap-2">
                 <input
                   id="chat-input"
@@ -843,10 +708,7 @@
                   class="flex-1 text-xs border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
                   required
                 />
-                <button
-                  type="submit"
-                  class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5"
-                >
+                <button type="submit" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
                   <span>Kirim</span>
                   <i class="fa-solid fa-paper-plane text-[11px]"></i>
                 </button>
@@ -855,12 +717,9 @@
           </div>
         </section>
 
-        <!-- ===================================================
-             MODUL 5: PENGATURAN & KEAMANAN
-             =================================================== -->
+        <!-- MODUL 5: PENGATURAN & KEAMANAN -->
         <section id="page-settings" class="page-section hidden space-y-5 fade-in">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <!-- Koneksi Backend Google Apps Script -->
             <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 space-y-4">
               <div>
                 <h2 class="text-sm font-bold text-slate-800">Koneksi Backend (Google Apps Script)</h2>
@@ -894,16 +753,10 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  id="save-settings-btn"
-                  class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition"
-                >
+                <button id="save-settings-btn" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition">
                   Simpan Pengaturan
                 </button>
-                <button
-                  id="test-connection-btn"
-                  class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition"
-                >
+                <button id="test-connection-btn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
                   Tes Koneksi Backend
                 </button>
               </div>
@@ -914,7 +767,6 @@
               </div>
             </div>
 
-            <!-- Status Integrasi API 5 Platform -->
             <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 space-y-4">
               <div>
                 <h2 class="text-sm font-bold text-slate-800">Status API Resmi (5 Platform)</h2>
@@ -923,58 +775,7 @@
                 </p>
               </div>
 
-              <div id="api-status-list" class="space-y-3">
-                <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div class="flex items-center gap-3">
-                    <i class="fa-brands fa-instagram text-lg text-pink-500 w-5 text-center"></i>
-                    <div>
-                      <p class="text-xs font-semibold text-slate-800">Instagram</p>
-                      <p class="text-[10px] text-slate-400">Meta Graph API</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700">Menunggu Token</span>
-                </div>
-                <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div class="flex items-center gap-3">
-                    <i class="fa-brands fa-facebook text-lg text-blue-600 w-5 text-center"></i>
-                    <div>
-                      <p class="text-xs font-semibold text-slate-800">Facebook Page</p>
-                      <p class="text-[10px] text-slate-400">Meta Graph API</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700">Menunggu Token</span>
-                </div>
-                <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div class="flex items-center gap-3">
-                    <i class="fa-brands fa-tiktok text-lg text-slate-900 w-5 text-center"></i>
-                    <div>
-                      <p class="text-xs font-semibold text-slate-800">TikTok</p>
-                      <p class="text-[10px] text-slate-400">TikTok Display / Research API</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700">Menunggu Token</span>
-                </div>
-                <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div class="flex items-center gap-3">
-                    <i class="fa-brands fa-youtube text-lg text-red-600 w-5 text-center"></i>
-                    <div>
-                      <p class="text-xs font-semibold text-slate-800">YouTube</p>
-                      <p class="text-[10px] text-slate-400">YouTube Data API v3</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700">Menunggu Token</span>
-                </div>
-                <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div class="flex items-center gap-3">
-                    <i class="fa-brands fa-threads text-lg text-slate-800 w-5 text-center"></i>
-                    <div>
-                      <p class="text-xs font-semibold text-slate-800">Threads</p>
-                      <p class="text-[10px] text-slate-400">Threads API (Meta)</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700">Menunggu Token</span>
-                </div>
-              </div>
+              <div id="api-status-list" class="space-y-3"></div>
             </div>
           </div>
         </section>
@@ -983,9 +784,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL TAMBAH JADWAL KONTEN
-       ========================================================= -->
+  <!-- MODAL TAMBAH JADWAL KONTEN -->
   <div id="content-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden fade-in">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -1040,11 +839,8 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       JAVASCRIPT: STATE, NAVIGASI, GRAFIK, & INTEGRASI GAS
-       ========================================================= -->
+  <!-- JAVASCRIPT UTAMA (BERSIH & BEBAS SYNTAX ERROR) -->
   <script>
-    // ---------- Konfigurasi & State Aplikasi ----------
     const STORAGE_KEY_SETTINGS = 'socialhub_settings_v1';
     const STORAGE_KEY_SESSION = 'socialhub_session_v1';
     const DEMO_PIN = '1234';
@@ -1055,7 +851,6 @@
       aiProvider: 'gemini',
       currentPage: 'overview',
       growthChart: null,
-      // Data awal (akan ditimpa otomatis saat Google Apps Script terhubung)
       performanceData: [
         { title: '5 Hook Viral untuk Reels & TikTok', platform: 'TikTok', views: 245000, likes: 18400, comments: 940, er: 7.9, date: '24 Des 2026' },
         { title: 'Behind The Scene Setup Studio Minimalis', platform: 'Instagram', views: 128000, likes: 9200, comments: 410, er: 7.5, date: '22 Des 2026' },
@@ -1082,7 +877,26 @@
       ],
     };
 
-    // ---------- Utilitas Ikon & Warna Platform ----------
+    // ---------- Utilitas ----------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-800 text-white',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium fade-in ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
     function getPlatformMeta(platform) {
       const map = {
         Instagram: { icon: 'fa-brands fa-instagram', color: 'text-pink-500', bg: 'bg-pink-50' },
@@ -1096,34 +910,100 @@
 
     function getStatusBadgeClass(status) {
       switch (status) {
-        case 'Terbit':
-          return 'bg-emerald-50 text-emerald-600';
-        case 'Terjadwal':
-          return 'bg-brand-50 text-brand-600';
-        case 'Draft':
-          return 'bg-amber-50 text-amber-600';
-        default:
-          return 'bg-slate-100 text-slate-600';
+        case 'Terbit': return 'bg-emerald-50 text-emerald-600';
+        case 'Terjadwal': return 'bg-brand-50 text-brand-600';
+        case 'Draft': return 'bg-amber-50 text-amber-600';
+        default: return 'bg-slate-100 text-slate-600';
       }
     }
 
     function formatNumber(num) {
-      if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
-      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-      return String(num);
+      const n = Number(num) || 0;
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return String(n);
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    // ---------- Update Badge Status API di Menu Pengaturan ----------
-    function renderApiStatusBadges(apiStatus) {
-      if (!apiStatus) return;
+    // ---------- Navigasi ----------
+    function navigateTo(page) {
+      state.currentPage = page;
+      document.querySelectorAll('.page-section').forEach((sec) => sec.classList.add('hidden'));
+      const target = document.getElementById(`page-${page}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        if (btn.dataset.page === page) {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition bg-brand-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      const titles = {
+        overview: ['Dashboard Overview', 'Overview'],
+        calendar: ['Content Manager & Calendar', 'Content Calendar'],
+        inbox: ['Unified Inbox & Komentar', 'Unified Inbox'],
+        ai: ['AI Assistant & Analyzer', 'AI Assistant'],
+        settings: ['Pengaturan & Keamanan', 'Pengaturan'],
+      };
+      const [mainTitle, crumb] = titles[page] || ['Dashboard', page];
+      document.getElementById('page-title').textContent = mainTitle;
+      document.getElementById('breadcrumb-current').textContent = crumb;
+
+      toggleMobileSidebar(false);
+    }
+
+    function toggleMobileSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function updateAiProviderUI() {
+      const label = state.aiProvider === 'openai' ? 'OpenAI GPT' : 'Google Gemini';
+      document.getElementById('topbar-ai-label').textContent = `AI: ${state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini'}`;
+      document.getElementById('insight-ai-name').textContent = state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini';
+      document.getElementById('chat-model-badge').textContent = label;
+      const radio = document.querySelector(`input[name="ai-provider"][value="${state.aiProvider}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    function updateConnectionIndicators() {
+      const connected = Boolean(state.gasUrl);
+      const loginStatus = document.getElementById('login-backend-status');
+      const sidebarDot = document.getElementById('sidebar-status-dot');
+      const sidebarText = document.getElementById('sidebar-status-text');
+      const loginHint = document.getElementById('login-hint');
+
+      if (connected) {
+        loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Terhubung ke Google Apps Script`;
+        sidebarDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        sidebarText.textContent = 'Terhubung GAS';
+        loginHint.textContent = 'Masukkan PIN admin yang tersimpan di Apps Script Properties.';
+      } else {
+        loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Mode Demo Lokal (belum terhubung ke Apps Script)`;
+        sidebarDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        sidebarText.textContent = 'Mode Demo';
+        loginHint.innerHTML = `Mode Preview/Demo: gunakan PIN <span class="font-semibold text-slate-600">1234</span>.`;
+      }
+    }
+
+    // ---------- Render Komponen ----------
+    function renderApiStatusBadges(apiStatus = {}) {
       const platforms = [
         { key: 'Instagram', icon: 'fa-brands fa-instagram text-pink-500', api: 'Meta Graph API' },
         { key: 'Facebook', icon: 'fa-brands fa-facebook text-blue-600', api: 'Meta Graph API', label: 'Facebook Page' },
@@ -1136,23 +1016,99 @@
       container.innerHTML = platforms
         .map((p) => {
           const ready = Boolean(apiStatus[p.key]);
-          const badgeClass = ready
-            ? 'bg-emerald-100 text-emerald-700'
-            : 'bg-amber-100 text-amber-700';
+          const badgeClass = ready ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
           const badgeText = ready ? 'Terhubung' : 'Menunggu Token';
           return `
-          <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
-            <div class="flex items-center gap-3">
-              <i class="${p.icon} text-lg w-5 text-center"></i>
-              <div>
-                <p class="text-xs font-semibold text-slate-800">${p.label || p.key}</p>
-                <p class="text-[10px] text-slate-400">${p.api}</p>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div class="flex items-center gap-3">
+                <i class="${p.icon} text-lg w-5 text-center"></i>
+                <div>
+                  <p class="text-xs font-semibold text-slate-800">${p.label || p.key}</p>
+                  <p class="text-[10px] text-slate-400">${p.api}</p>
+                </div>
               </div>
-            </div>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
-          </div>`;
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
+            </div>`;
         })
         .join('');
+    }
+
+    function renderGrowthChart(metric = 'views') {
+      const ctx = document.getElementById('growthChart');
+      if (!ctx) return;
+      if (state.growthChart) state.growthChart.destroy();
+
+      const labels = ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const datasets = metric === 'followers'
+        ? [
+            { label: 'TikTok', data: [18, 22, 27, 31, 36, 42, 49], borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.08)', fill: true, tension: 0.4 },
+            { label: 'Instagram', data: [25, 27, 30, 32, 35, 39, 43], borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.08)', fill: true, tension: 0.4 },
+            { label: 'YouTube', data: [10, 12, 13, 15, 17, 19, 22], borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.08)', fill: true, tension: 0.4 },
+          ]
+        : [
+            { label: 'TikTok', data: [120, 190, 150, 260, 220, 310, 380], borderColor: '#4083f2', backgroundColor: 'rgba(64,131,242,0.18)', fill: true, tension: 0.45 },
+            { label: 'Instagram', data: [90, 130, 180, 140, 200, 240, 270], borderColor: '#74c655', backgroundColor: 'rgba(116,198,85,0.16)', fill: true, tension: 0.45 },
+            { label: 'YouTube', data: [45, 70, 85, 110, 95, 140, 165], borderColor: '#f87171', backgroundColor: 'rgba(248,113,113,0.14)', fill: true, tension: 0.45 },
+          ];
+
+      state.growthChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#94a3b8' } },
+          },
+        },
+      });
+    }
+
+    function renderTimelineUpdates() {
+      const container = document.getElementById('timeline-updates');
+      if (!container) return;
+      container.innerHTML = state.updates.slice(0, 4).map((u) => `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full ${u.color || 'bg-brand-500'} text-white flex items-center justify-center text-xs shrink-0">
+            <i class="${u.icon || 'fa-solid fa-bell'}"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(u.title)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(u.desc)}</p>
+            <p class="text-[10px] text-slate-400 mt-1">${escapeHtml(u.time)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderUpcomingSchedules() {
+      const container = document.getElementById('upcoming-schedule-list');
+      if (!container) return;
+      const items = state.schedules.slice(0, 4);
+      if (!items.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal konten.</p>`;
+        return;
+      }
+      container.innerHTML = items.map((s) => {
+        const meta = getPlatformMeta(s.platform);
+        return `
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg ${meta.bg} ${meta.color} flex items-center justify-center text-xs shrink-0">
+              <i class="${meta.icon}"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(s.title)}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">
+                <i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(String(s.date || '').replace('T', ' '))}
+              </p>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${getStatusBadgeClass(s.status)}">${escapeHtml(s.status)}</span>
+          </div>`;
+      }).join('');
     }
 
     function renderPerformanceTable() {
@@ -1162,7 +1118,7 @@
 
       const rows = state.performanceData.filter((row) => {
         const matchPlatform = filter === 'all' || row.platform === filter;
-        const matchQuery = !query || row.title.toLowerCase().includes(query) || row.platform.toLowerCase().includes(query);
+        const matchQuery = !query || String(row.title || '').toLowerCase().includes(query) || String(row.platform || '').toLowerCase().includes(query);
         return matchPlatform && matchQuery;
       });
 
@@ -1171,10 +1127,9 @@
         return;
       }
 
-      tbody.innerHTML = rows
-        .map((r) => {
-          const meta = getPlatformMeta(r.platform);
-          return `
+      tbody.innerHTML = rows.map((r) => {
+        const meta = getPlatformMeta(r.platform);
+        return `
           <tr class="hover:bg-slate-50/70 transition">
             <td class="px-5 py-3.5 font-medium text-slate-800 max-w-xs truncate">${escapeHtml(r.title)}</td>
             <td class="px-4 py-3.5">
@@ -1185,13 +1140,10 @@
             <td class="px-4 py-3.5 font-semibold text-slate-700">${formatNumber(r.views)}</td>
             <td class="px-4 py-3.5 text-slate-600">${formatNumber(r.likes)}</td>
             <td class="px-4 py-3.5 text-slate-600">${formatNumber(r.comments)}</td>
-            <td class="px-4 py-3.5">
-              <span class="font-semibold text-emerald-600">${r.er}%</span>
-            </td>
+            <td class="px-4 py-3.5"><span class="font-semibold text-emerald-600">${escapeHtml(r.er)}%</span></td>
             <td class="px-5 py-3.5 text-slate-400">${escapeHtml(r.date)}</td>
           </tr>`;
-        })
-        .join('');
+      }).join('');
     }
 
     function renderContentCalendar() {
@@ -1213,11 +1165,10 @@
         return;
       }
 
-      grid.innerHTML = filtered
-        .map((s) => {
-          const meta = getPlatformMeta(s.platform);
-          const statusClass = getStatusBadgeClass(s.status);
-          return `
+      grid.innerHTML = filtered.map((s) => {
+        const meta = getPlatformMeta(s.platform);
+        const statusClass = getStatusBadgeClass(s.status);
+        return `
           <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
@@ -1232,19 +1183,11 @@
               <p class="text-xs text-slate-500 leading-relaxed mb-4">${escapeHtml(s.caption || 'Belum ada caption.')}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-              <span><i class="fa-regular fa-calendar mr-1"></i> ${escapeHtml((s.date || '').replace('T', ' '))}</span>
-              <button onclick="deleteSchedule(${s.id})" class="text-rose-500 hover:underline font-medium">Hapus</button>
+              <span><i class="fa-regular fa-calendar mr-1"></i> ${escapeHtml(String(s.date || '').replace('T', ' '))}</span>
+              <button onclick="deleteSchedule('${escapeHtml(s.id)}')" class="text-rose-500 hover:underline font-medium">Hapus</button>
             </div>
           </div>`;
-        })
-        .join('');
-    }
-
-    function deleteSchedule(id) {
-      state.schedules = state.schedules.filter((s) => s.id !== id);
-      renderContentCalendar();
-      renderUpcomingSchedules();
-      showToast('Jadwal konten dihapus.', 'info');
+      }).join('');
     }
 
     function renderInbox() {
@@ -1260,11 +1203,10 @@
         return;
       }
 
-      container.innerHTML = items
-        .map((item) => {
-          const meta = getPlatformMeta(item.platform);
-          const isReplied = item.status === 'Dibalas';
-          return `
+      container.innerHTML = items.map((item) => {
+        const meta = getPlatformMeta(item.platform);
+        const isReplied = item.status === 'Dibalas';
+        return `
           <div class="p-5 hover:bg-slate-50/70 transition space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -1281,18 +1223,37 @@
             <p class="text-xs text-slate-600 pl-9">${escapeHtml(item.text)}</p>
             <div class="pl-9 flex flex-wrap items-center gap-2">
               <input
-                id="reply-input-${item.id}"
+                id="reply-input-${escapeHtml(item.id)}"
                 type="text"
                 placeholder="Tulis balasan cepat..."
                 class="flex-1 min-w-[180px] text-xs border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
               <button
-                onclick="sendReply(${item.id})"
+                onclick="sendReply('${escapeHtml(item.id)}')"
                 class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition"
               >
+                Balas
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ---------- Integrasi Backend (Google Apps Script) ----------
+    async function callGasApi(action, payload = {}) {
+      if (!state.gasUrl) throw new Error('URL Apps Script belum diatur.');
+      const response = await fetch(state.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    }
+
     async function deleteSchedule(id) {
       const previous = [...state.schedules];
-      state.schedules = state.schedules.filter((s) => s.id !== id);
+      state.schedules = state.schedules.filter((s) => String(s.id) !== String(id));
       renderContentCalendar();
       renderUpcomingSchedules();
 
@@ -1302,7 +1263,6 @@
           if (!res.ok) throw new Error(res.error || 'Gagal menghapus di server.');
           showToast('Jadwal konten dihapus dari Google Sheets.', 'success');
         } catch (err) {
-          // Kembalikan state jika gagal hapus di server
           state.schedules = previous;
           renderContentCalendar();
           renderUpcomingSchedules();
@@ -1313,21 +1273,34 @@
       }
     }
 
-    // ---------- Helper Panggilan ke Google Apps Script ----------
-    async function callGasApi(action, payload = {}) {
-      if (!state.gasUrl) {
-        throw new Error('URL Apps Script belum diatur.');
+    async function sendReply(id) {
+      const input = document.getElementById(`reply-input-${id}`);
+      const text = (input && input.value ? input.value : '').trim();
+      if (!text) {
+        showToast('Tulis isi balasan dulu ya bro.', 'warning');
+        return;
       }
-      const response = await fetch(state.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, ...payload }),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return await response.json();
+      const target = state.inbox.find((i) => String(i.id) === String(id));
+      if (!target) return;
+
+      if (state.gasUrl) {
+        try {
+          const res = await callGasApi('replyInbox', { id, replyText: text });
+          if (!res.ok) throw new Error(res.error || 'Gagal menyimpan balasan.');
+          target.status = 'Dibalas';
+          renderInbox();
+          showToast(`Balasan untuk ${target.user} tersimpan di Google Sheets!`, 'success');
+        } catch (err) {
+          showToast(`Gagal mengirim balasan: ${err.message}`, 'error');
+        }
+      } else {
+        target.status = 'Dibalas';
+        renderInbox();
+        showToast(`Balasan terkirim ke ${target.user} (Mode Demo lokal).`, 'success');
+      }
     }
 
-    // ---------- Logika Chat AI ----------
+    // ---------- Chat AI ----------
     function appendChatMessage(role, htmlText) {
       const box = document.getElementById('chat-messages');
       const div = document.createElement('div');
@@ -1368,66 +1341,92 @@
       box.appendChild(loadingEl);
       box.scrollTop = box.scrollHeight;
 
-    async function sendReply(id) {
-      const input = document.getElementById(`reply-input-${id}`);
-      const text = (input.value || '').trim();
-      if (!text) {
-        showToast('Tulis isi balasan dulu ya bro.', 'warning');
-        return;
-      }
-      const target = state.inbox.find((i) => String(i.id) === String(id));
-      if (!target) return;
-
-      if (state.gasUrl) {
-        try {
-          const res = await callGasApi('replyInbox', { id, replyText: text });
-          if (!res.ok) throw new Error(res.error || 'Gagal menyimpan balasan.');
-          target.status = 'Dibalas';
-          renderInbox();
-          showToast(`Balasan untuk ${target.user} tersimpan di Google Sheets!`, 'success');
-        } catch (err) {
-          showToast(`Gagal mengirim balasan: ${err.message}`, 'error');
+      try {
+        if (state.gasUrl) {
+          const res = await callGasApi('askAI', { provider: state.aiProvider, prompt: promptText });
+          document.getElementById(loadingId)?.remove();
+          if (res.ok && res.reply) {
+            appendChatMessage('assistant', escapeHtml(res.reply));
+          } else {
+            appendChatMessage('assistant', `Maaf, gagal memproses AI: ${escapeHtml(res.error || 'Respons kosong')}`);
+          }
+        } else {
+          await new Promise((r) => setTimeout(r, 800));
+          document.getElementById(loadingId)?.remove();
+          const demoReply = `Analisis Demo (${state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini'}):\n\nBerdasarkan data lokal saat ini, konten terbaik kamu ada di TikTok (245K views, ER 7.9%) dan Instagram Reels (128K views, ER 7.5%).\n\nHubungkan URL Google Apps Script di menu Pengaturan agar saya bisa membaca data real-time dari Google Sheets kamu!`;
+          appendChatMessage('assistant', escapeHtml(demoReply));
         }
-      } else {
-        target.status = 'Dibalas';
-        renderInbox();
-        showToast(`Balasan terkirim ke ${target.user} (Mode Demo lokal).`, 'success');
+      } catch (err) {
+        document.getElementById(loadingId)?.remove();
+        appendChatMessage('assistant', `Terjadi kendala koneksi AI: ${escapeHtml(err.message)}`);
       }
     }
-      document.getElementById('add-content-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const submitBtn = e.target.querySelector('button[type="submit"]');
-        const newItem = {
-          id: Date.now(),
-          title: document.getElementById('content-title-input').value.trim(),
-          platform: document.getElementById('content-platform-input').value,
-          status: document.getElementById('content-status-input').value,
-          date: document.getElementById('content-date-input').value,
-          caption: document.getElementById('content-caption-input').value.trim(),
-        };
 
-        if (submitBtn) submitBtn.disabled = true;
-        try {
-          if (state.gasUrl) {
-            const res = await callGasApi('addSchedule', { item: newItem });
-            if (!res.ok) throw new Error(res.error || 'Gagal menyimpan jadwal.');
-            if (res.id) newItem.id = res.id;
-          }
-          state.schedules.unshift(newItem);
-          renderContentCalendar();
-          renderUpcomingSchedules();
-          e.target.reset();
-          closeModal();
-          showToast(
-            state.gasUrl
-              ? 'Jadwal konten tersimpan ke Google Sheets!'
-              : 'Jadwal konten baru ditambahkan (Mode Demo lokal)!',
-            'success'
-          );
-        } catch (err) {
-          showToast(`Gagal menyimpan jadwal: ${err.message}`, 'error');
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
+    async function syncDashboardFromBackend(silent = false) {
+      if (!state.gasUrl) return;
+      const res = await callGasApi('getDashboardData');
+      if (!res.ok) throw new Error(res.error || 'Gagal mengambil data.');
+      if (Array.isArray(res.performanceData) && res.performanceData.length) state.performanceData = res.performanceData;
+      if (Array.isArray(res.schedules) && res.schedules.length) state.schedules = res.schedules;
+      if (Array.isArray(res.inbox) && res.inbox.length) state.inbox = res.inbox;
+      if (Array.isArray(res.updates) && res.updates.length) state.updates = res.updates;
+      if (res.apiStatus) renderApiStatusBadges(res.apiStatus);
+
+      renderTimelineUpdates();
+      renderUpcomingSchedules();
+      renderPerformanceTable();
+      renderContentCalendar();
+      renderInbox();
+      if (!silent) showToast('Semua data tersinkron real-time dengan Google Sheets!', 'success');
+    }
+
+    function showApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-wrapper').classList.remove('hidden');
+      renderGrowthChart('views');
+      renderTimelineUpdates();
+      renderUpcomingSchedules();
+      renderPerformanceTable();
+      renderContentCalendar();
+      renderInbox();
+      renderApiStatusBadges();
+      if (state.gasUrl) {
+        syncDashboardFromBackend(true).catch(() => {});
+      }
+    }
+
+    // ---------- Inisialisasi Event Listener ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      // Muat pengaturan tersimpan
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
+        if (saved.gasUrl) state.gasUrl = saved.gasUrl;
+        if (saved.adminName) state.adminName = saved.adminName;
+        if (saved.aiProvider) state.aiProvider = saved.aiProvider;
+      } catch (e) {}
+
+      document.getElementById('gas-url-input').value = state.gasUrl;
+      document.getElementById('admin-name-input').value = state.adminName;
+      document.getElementById('sidebar-admin-name').textContent = state.adminName;
+      updateAiProviderUI();
+      updateConnectionIndicators();
+      renderApiStatusBadges();
+
+      // Cek sesi login aktif
+      if (sessionStorage.getItem(STORAGE_KEY_SESSION) === '1' || localStorage.getItem(STORAGE_KEY_SESSION) === '1') {
+        showApp();
+      }
+
+      // Toggle lihat PIN
+      document.getElementById('toggle-pin-visibility').addEventListener('click', () => {
+        const pinInput = document.getElementById('pin-input');
+        const icon = document.querySelector('#toggle-pin-visibility i');
+        if (pinInput.type === 'password') {
+          pinInput.type = 'text';
+          icon.className = 'fa-regular fa-eye-slash text-sm';
+        } else {
+          pinInput.type = 'password';
+          icon.className = 'fa-regular fa-eye text-sm';
         }
       });
 
@@ -1450,15 +1449,12 @@
           }
 
           if (valid) {
-            if (remember) {
-              localStorage.setItem(STORAGE_KEY_SESSION, '1');
-            } else {
-              sessionStorage.setItem(STORAGE_KEY_SESSION, '1');
-            }
+            if (remember) localStorage.setItem(STORAGE_KEY_SESSION, '1');
+            else sessionStorage.setItem(STORAGE_KEY_SESSION, '1');
             showToast('Login berhasil! Selamat datang bro.', 'success');
             showApp();
           } else {
-            showToast('PIN salah. Untuk mode demo gunakan PIN: 1234', 'error');
+            showToast(state.gasUrl ? 'PIN salah. Cek ADMIN_PIN di Apps Script Properties.' : 'PIN salah. Untuk mode demo gunakan PIN: 1234', 'error');
           }
         } catch (err) {
           showToast(`Gagal verifikasi PIN ke backend: ${err.message}`, 'error');
@@ -1483,7 +1479,6 @@
         btn.addEventListener('click', () => navigateTo(btn.dataset.page));
       });
 
-      // Mobile sidebar toggle
       document.getElementById('open-sidebar-btn').addEventListener('click', () => toggleMobileSidebar(true));
       document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleMobileSidebar(false));
       document.getElementById('sidebar-overlay').addEventListener('click', () => toggleMobileSidebar(false));
@@ -1498,19 +1493,20 @@
 
       // Modal tambah konten
       const modal = document.getElementById('content-modal');
-      document.getElementById('open-add-content-btn').addEventListener('click', () => {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
       const closeModal = () => {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       };
+      document.getElementById('open-add-content-btn').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
       document.getElementById('close-content-modal').addEventListener('click', closeModal);
       document.getElementById('cancel-content-modal').addEventListener('click', closeModal);
 
-      document.getElementById('add-content-form').addEventListener('submit', (e) => {
+      document.getElementById('add-content-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
         const newItem = {
           id: Date.now(),
           title: document.getElementById('content-title-input').value.trim(),
@@ -1519,12 +1515,25 @@
           date: document.getElementById('content-date-input').value,
           caption: document.getElementById('content-caption-input').value.trim(),
         };
-        state.schedules.unshift(newItem);
-        renderContentCalendar();
-        renderUpcomingSchedules();
-        e.target.reset();
-        closeModal();
-        showToast('Jadwal konten baru berhasil ditambahkan!', 'success');
+
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          if (state.gasUrl) {
+            const res = await callGasApi('addSchedule', { item: newItem });
+            if (!res.ok) throw new Error(res.error || 'Gagal menyimpan jadwal.');
+            if (res.id) newItem.id = res.id;
+          }
+          state.schedules.unshift(newItem);
+          renderContentCalendar();
+          renderUpcomingSchedules();
+          e.target.reset();
+          closeModal();
+          showToast(state.gasUrl ? 'Jadwal konten tersimpan ke Google Sheets!' : 'Jadwal konten baru ditambahkan (Mode Demo lokal)!', 'success');
+        } catch (err) {
+          showToast(`Gagal menyimpan jadwal: ${err.message}`, 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
       });
 
       // AI provider switcher
@@ -1540,12 +1549,10 @@
         });
       });
 
-      // Quick prompt buttons
       document.querySelectorAll('.quick-prompt-btn').forEach((btn) => {
         btn.addEventListener('click', () => handleAiPrompt(btn.dataset.prompt));
       });
 
-      // Form chat AI
       document.getElementById('chat-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const input = document.getElementById('chat-input');
@@ -1595,7 +1602,7 @@
         }
       });
 
-      // Tombol Sync Data di Topbar
+      // Sync Data
       document.getElementById('sync-data-btn').addEventListener('click', async () => {
         const icon = document.getElementById('sync-icon');
         icon.classList.add('fa-spin');
@@ -1618,47 +1625,6 @@
         }
       });
     });
-
-    // Tarik seluruh data real-time dari Google Sheets
-    async function syncDashboardFromBackend(silent = false) {
-      if (!state.gasUrl) return;
-      const res = await callGasApi('getDashboardData');
-      if (!res.ok) throw new Error(res.error || 'Gagal mengambil data.');
-      if (Array.isArray(res.performanceData) && res.performanceData.length) {
-        state.performanceData = res.performanceData;
-      }
-      if (Array.isArray(res.schedules) && res.schedules.length) {
-        state.schedules = res.schedules;
-      }
-      if (Array.isArray(res.inbox) && res.inbox.length) {
-        state.inbox = res.inbox;
-      }
-      if (Array.isArray(res.updates) && res.updates.length) {
-        state.updates = res.updates;
-      }
-      if (res.apiStatus) renderApiStatusBadges(res.apiStatus);
-
-      renderTimelineUpdates();
-      renderUpcomingSchedules();
-      renderPerformanceTable();
-      renderContentCalendar();
-      renderInbox();
-      if (!silent) showToast('Semua data tersinkron real-time dengan Google Sheets!', 'success');
-    }
-
-    function showApp() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-wrapper').classList.remove('hidden');
-      renderGrowthChart('views');
-      renderTimelineUpdates();
-      renderUpcomingSchedules();
-      renderPerformanceTable();
-      renderContentCalendar();
-      renderInbox();
-      if (state.gasUrl) {
-        syncDashboardFromBackend(true).catch(() => {});
-      }
-    }
   </script>
 </body>
 </html>
