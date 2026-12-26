@@ -1121,259 +1121,35 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ---------- Toast Notification ----------
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        warning: 'bg-amber-500 text-white',
-        info: 'bg-slate-800 text-white',
-      };
-      const icons = {
-        success: 'fa-circle-check',
-        error: 'fa-circle-exclamation',
-        warning: 'fa-triangle-exclamation',
-        info: 'fa-circle-info',
-      };
-
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs font-medium fade-in ${colors[type] || colors.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 3200);
-    }
-
-    // ---------- Simpan & Muat Pengaturan Lokal ----------
-    function loadSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
-        if (saved.gasUrl) state.gasUrl = saved.gasUrl;
-        if (saved.adminName) state.adminName = saved.adminName;
-        if (saved.aiProvider) state.aiProvider = saved.aiProvider;
-      } catch (_) {}
-
-      document.getElementById('gas-url-input').value = state.gasUrl;
-      document.getElementById('admin-name-input').value = state.adminName;
-      document.getElementById('sidebar-admin-name').textContent = state.adminName;
-      updateConnectionIndicators();
-      updateAiProviderUI();
-    }
-
-    function updateConnectionIndicators() {
-      const connected = Boolean(state.gasUrl && state.gasUrl.startsWith('http'));
-      const loginStatus = document.getElementById('login-backend-status');
-      const dot = document.getElementById('sidebar-status-dot');
-      const text = document.getElementById('sidebar-status-text');
-
-      if (connected) {
-        loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Terhubung ke Google Apps Script`;
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-        text.textContent = 'Backend Aktif';
-      } else {
-        loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Mode Demo Lokal (belum terhubung ke Apps Script)`;
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        text.textContent = 'Mode Demo';
-      }
-    }
-
-    function updateAiProviderUI() {
-      const label = state.aiProvider === 'openai' ? 'OpenAI (GPT)' : 'Google Gemini';
-      document.getElementById('topbar-ai-label').textContent = `AI: ${state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini'}`;
-      document.getElementById('chat-model-badge').textContent = label;
-      document.getElementById('insight-ai-name').textContent = label;
-      document.querySelectorAll('input[name="ai-provider"]').forEach((el) => {
-        el.checked = el.value === state.aiProvider;
-      });
-    }
-
-    // ---------- Navigasi Antar Modul ----------
-    function navigateTo(page) {
-      state.currentPage = page;
-      const titles = {
-        overview: { title: 'Dashboard Overview', crumb: 'Overview' },
-        calendar: { title: 'Content Manager & Calendar', crumb: 'Content Calendar' },
-        inbox: { title: 'Unified Inbox', crumb: 'Inbox & Komentar' },
-        ai: { title: 'AI Assistant & Analyzer', crumb: 'AI Assistant' },
-        settings: { title: 'Pengaturan & Keamanan', crumb: 'Pengaturan' },
-      };
-
-      document.querySelectorAll('.page-section').forEach((sec) => sec.classList.add('hidden'));
-      const target = document.getElementById(`page-${page}`);
-      if (target) target.classList.remove('hidden');
-
-      document.getElementById('page-title').textContent = titles[page].title;
-      document.getElementById('breadcrumb-current').textContent = titles[page].crumb;
-
-      document.querySelectorAll('.nav-item').forEach((btn) => {
-        const isActive = btn.dataset.page === page;
-        if (isActive) {
-          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition bg-brand-600 text-white shadow-sm';
-        } else {
-          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100';
-        }
-      });
-
-      // Tutup sidebar di mobile setelah klik menu
-      toggleMobileSidebar(false);
-    }
-
-    function toggleMobileSidebar(show) {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebar-overlay');
-      if (show) {
-        sidebar.classList.remove('-translate-x-full');
-        overlay.classList.remove('hidden');
-      } else {
-        sidebar.classList.add('-translate-x-full');
-        overlay.classList.add('hidden');
-      }
-    }
-
-    // ---------- Render Grafik Pertumbuhan (Spline / Area Chart) ----------
-    function renderGrowthChart(metric = 'views') {
-      const ctx = document.getElementById('growthChart').getContext('2d');
-      if (state.growthChart) state.growthChart.destroy();
-
-      const labels = ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const datasets =
-        metric === 'views'
-          ? [
-              {
-                label: 'TikTok',
-                data: [120, 185, 160, 220, 195, 290, 340],
-                borderColor: '#74c655',
-                backgroundColor: 'rgba(116, 198, 85, 0.25)',
-                fill: true,
-                tension: 0.45,
-                borderWidth: 2,
-              },
-              {
-                label: 'Instagram',
-                data: [90, 115, 140, 130, 175, 210, 245],
-                borderColor: '#4083f2',
-                backgroundColor: 'rgba(64, 131, 242, 0.22)',
-                fill: true,
-                tension: 0.45,
-                borderWidth: 2,
-              },
-              {
-                label: 'YouTube + FB + Threads',
-                data: [65, 80, 95, 110, 105, 150, 178],
-                borderColor: '#f86255',
-                backgroundColor: 'rgba(248, 98, 85, 0.2)',
-                fill: true,
-                tension: 0.45,
-                borderWidth: 2,
-              },
-            ]
-          : [
-              {
-                label: 'TikTok',
-                data: [2.1, 3.4, 2.8, 4.1, 3.9, 5.2, 6.4],
-                borderColor: '#74c655',
-                backgroundColor: 'rgba(116, 198, 85, 0.25)',
-                fill: true,
-                tension: 0.45,
-                borderWidth: 2,
-              },
-              {
-                label: 'Instagram',
-                data: [1.5, 2.0, 2.3, 2.1, 3.0, 3.5, 4.1],
-                borderColor: '#4083f2',
-                backgroundColor: 'rgba(64, 131, 242, 0.22)',
-                fill: true,
-                tension: 0.45,
-                borderWidth: 2,
-              },
-              {
-                label: 'YouTube + FB + Threads',
-                data: [0.9, 1.1, 1.4, 1.6, 1.5, 2.2, 2.8],
-                borderColor: '#f86255',
-                backgroundColor: 'rgba(248, 98, 85, 0.2)',
-                fill: true,
-                tension: 0.45,
-                borderWidth: 2,
-              },
-            ];
-
-      state.growthChart = new Chart(ctx, {
-        type: 'line',
-        data: { labels, datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: {
-              position: 'top',
-              align: 'start',
-              labels: {
-                usePointStyle: true,
-                pointStyle: 'rectRounded',
-                boxWidth: 10,
-                font: { family: 'Inter', size: 11 },
-              },
-            },
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' },
-            },
-            y: {
-              beginAtZero: true,
-              grid: { color: '#f1f5f9' },
-              ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' },
-            },
-          },
-        },
-      });
-    }
-
-    // ---------- Render Komponen Dinamis ----------
-    function renderTimelineUpdates() {
-      const container = document.getElementById('timeline-updates');
-      container.innerHTML = state.updates
-        .map(
-          (item) => `
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full ${item.color} text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
-            <i class="${item.icon}"></i>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.title)}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.desc)}</p>
-            <p class="text-[10px] text-slate-400 mt-1">${escapeHtml(item.time)}</p>
-          </div>
-        </div>`
-        )
-        .join('');
-    }
-
-    function renderUpcomingSchedules() {
-      const container = document.getElementById('upcoming-schedule-list');
-      const items = state.schedules.slice(0, 4);
-      container.innerHTML = items
-        .map((s) => {
-          const meta = getPlatformMeta(s.platform);
-          const dateLabel = s.date ? s.date.replace('T', ' • ') : '-';
+    // ---------- Update Badge Status API di Menu Pengaturan ----------
+    function renderApiStatusBadges(apiStatus) {
+      if (!apiStatus) return;
+      const platforms = [
+        { key: 'Instagram', icon: 'fa-brands fa-instagram text-pink-500', api: 'Meta Graph API' },
+        { key: 'Facebook', icon: 'fa-brands fa-facebook text-blue-600', api: 'Meta Graph API', label: 'Facebook Page' },
+        { key: 'TikTok', icon: 'fa-brands fa-tiktok text-slate-900', api: 'TikTok Display / Research API' },
+        { key: 'YouTube', icon: 'fa-brands fa-youtube text-red-600', api: 'YouTube Data API v3' },
+        { key: 'Threads', icon: 'fa-brands fa-threads text-slate-800', api: 'Threads API (Meta)' },
+      ];
+      const container = document.getElementById('api-status-list');
+      if (!container) return;
+      container.innerHTML = platforms
+        .map((p) => {
+          const ready = Boolean(apiStatus[p.key]);
+          const badgeClass = ready
+            ? 'bg-emerald-100 text-emerald-700'
+            : 'bg-amber-100 text-amber-700';
+          const badgeText = ready ? 'Terhubung' : 'Menunggu Token';
           return `
-          <div class="flex items-start gap-3 pb-3 border-b border-slate-100 last:border-b-0 last:pb-0">
-            <div class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${s.status === 'Terjadwal' ? 'bg-brand-500' : s.status === 'Draft' ? 'bg-amber-400' : 'bg-slate-300'}"></div>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(s.title)}</p>
-              <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-400">
-                <span class="${meta.color}"><i class="${meta.icon}"></i> ${escapeHtml(s.platform)}</span>
-                <span>•</span>
-                <span>${escapeHtml(dateLabel)}</span>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-3">
+              <i class="${p.icon} text-lg w-5 text-center"></i>
+              <div>
+                <p class="text-xs font-semibold text-slate-800">${p.label || p.key}</p>
+                <p class="text-[10px] text-slate-400">${p.api}</p>
               </div>
             </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
           </div>`;
         })
         .join('');
@@ -1514,26 +1290,26 @@
                 onclick="sendReply(${item.id})"
                 class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition"
               >
-                Balas
-              </button>
-            </div>
-          </div>`;
-        })
-        .join('');
-    }
+    async function deleteSchedule(id) {
+      const previous = [...state.schedules];
+      state.schedules = state.schedules.filter((s) => s.id !== id);
+      renderContentCalendar();
+      renderUpcomingSchedules();
 
-    function sendReply(id) {
-      const input = document.getElementById(`reply-input-${id}`);
-      const text = (input.value || '').trim();
-      if (!text) {
-        showToast('Tulis isi balasan dulu ya bro.', 'warning');
-        return;
-      }
-      const target = state.inbox.find((i) => i.id === id);
-      if (target) {
-        target.status = 'Dibalas';
-        renderInbox();
-        showToast(`Balasan terkirim ke ${target.user} (simulasi/siap sync GAS).`, 'success');
+      if (state.gasUrl) {
+        try {
+          const res = await callGasApi('deleteSchedule', { id });
+          if (!res.ok) throw new Error(res.error || 'Gagal menghapus di server.');
+          showToast('Jadwal konten dihapus dari Google Sheets.', 'success');
+        } catch (err) {
+          // Kembalikan state jika gagal hapus di server
+          state.schedules = previous;
+          renderContentCalendar();
+          renderUpcomingSchedules();
+          showToast(`Gagal menghapus jadwal: ${err.message}`, 'error');
+        }
+      } else {
+        showToast('Jadwal konten dihapus (Mode Demo lokal).', 'info');
       }
     }
 
@@ -1592,56 +1368,66 @@
       box.appendChild(loadingEl);
       box.scrollTop = box.scrollHeight;
 
-      try {
-        if (state.gasUrl) {
-          const res = await callGasApi('askAI', {
-            provider: state.aiProvider,
-            prompt: promptText,
-          });
-          document.getElementById(loadingId)?.remove();
-          appendChatMessage('assistant', res.reply || 'Tidak ada respons dari AI.');
-        } else {
-          // Simulasi respons cerdas untuk Mode Demo / Preview
-          await new Promise((r) => setTimeout(r, 900));
-          document.getElementById(loadingId)?.remove();
-          const mockReply =
-            `<strong>[${state.aiProvider === 'openai' ? 'OpenAI Demo' : 'Gemini Demo'}]</strong>\n` +
-            `Berdasarkan data saat ini:\n\n` +
-            `1. <strong>Konten Terbaik:</strong> "5 Hook Viral untuk Reels & TikTok" (245K views, ER 7.9%).\n` +
-            `2. <strong>Saran Optimasi:</strong> Perbanyak format video singkat 30-45 detik dengan hook kuat di 3 detik pertama.\n` +
-            `3. <strong>Jam Posting Optimal:</strong> 12:00 WIB (Threads/FB) & 19:00–21:00 WIB (IG/TikTok/YouTube).\n\n` +
-            `<em>Catatan: Setelah URL Backend Google Apps Script dihubungkan di menu Pengaturan, jawaban akan diproses langsung secara real-time menggunakan API Key milikmu.</em>`;
-          appendChatMessage('assistant', mockReply);
+    async function sendReply(id) {
+      const input = document.getElementById(`reply-input-${id}`);
+      const text = (input.value || '').trim();
+      if (!text) {
+        showToast('Tulis isi balasan dulu ya bro.', 'warning');
+        return;
+      }
+      const target = state.inbox.find((i) => String(i.id) === String(id));
+      if (!target) return;
+
+      if (state.gasUrl) {
+        try {
+          const res = await callGasApi('replyInbox', { id, replyText: text });
+          if (!res.ok) throw new Error(res.error || 'Gagal menyimpan balasan.');
+          target.status = 'Dibalas';
+          renderInbox();
+          showToast(`Balasan untuk ${target.user} tersimpan di Google Sheets!`, 'success');
+        } catch (err) {
+          showToast(`Gagal mengirim balasan: ${err.message}`, 'error');
         }
-      } catch (err) {
-        document.getElementById(loadingId)?.remove();
-        appendChatMessage('assistant', `Maaf bro, gagal menghubungi backend AI: ${escapeHtml(err.message)}`);
+      } else {
+        target.status = 'Dibalas';
+        renderInbox();
+        showToast(`Balasan terkirim ke ${target.user} (Mode Demo lokal).`, 'success');
       }
     }
+      document.getElementById('add-content-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const newItem = {
+          id: Date.now(),
+          title: document.getElementById('content-title-input').value.trim(),
+          platform: document.getElementById('content-platform-input').value,
+          status: document.getElementById('content-status-input').value,
+          date: document.getElementById('content-date-input').value,
+          caption: document.getElementById('content-caption-input').value.trim(),
+        };
 
-    // ---------- Event Listeners ----------
-    document.addEventListener('DOMContentLoaded', () => {
-      loadSettings();
-
-      // Cek sesi login yang masih aktif
-      const hasSession =
-        sessionStorage.getItem(STORAGE_KEY_SESSION) === '1' ||
-        localStorage.getItem(STORAGE_KEY_SESSION) === '1';
-
-      if (hasSession) {
-        showApp();
-      }
-
-      // Toggle visibilitas PIN
-      document.getElementById('toggle-pin-visibility').addEventListener('click', () => {
-        const input = document.getElementById('pin-input');
-        const icon = document.querySelector('#toggle-pin-visibility i');
-        if (input.type === 'password') {
-          input.type = 'text';
-          icon.className = 'fa-regular fa-eye-slash text-sm';
-        } else {
-          input.type = 'password';
-          icon.className = 'fa-regular fa-eye text-sm';
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          if (state.gasUrl) {
+            const res = await callGasApi('addSchedule', { item: newItem });
+            if (!res.ok) throw new Error(res.error || 'Gagal menyimpan jadwal.');
+            if (res.id) newItem.id = res.id;
+          }
+          state.schedules.unshift(newItem);
+          renderContentCalendar();
+          renderUpcomingSchedules();
+          e.target.reset();
+          closeModal();
+          showToast(
+            state.gasUrl
+              ? 'Jadwal konten tersimpan ke Google Sheets!'
+              : 'Jadwal konten baru ditambahkan (Mode Demo lokal)!',
+            'success'
+          );
+        } catch (err) {
+          showToast(`Gagal menyimpan jadwal: ${err.message}`, 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
         }
       });
 
@@ -1799,6 +1585,7 @@
           const res = await callGasApi('ping');
           if (res.ok) {
             showToast('Koneksi ke Google Apps Script berhasil!', 'success');
+            if (res.apiStatus) renderApiStatusBadges(res.apiStatus);
             updateConnectionIndicators();
           } else {
             showToast('Backend merespons, namun status tidak valid.', 'warning');
@@ -1814,12 +1601,7 @@
         icon.classList.add('fa-spin');
         try {
           if (state.gasUrl) {
-            const res = await callGasApi('getDashboardData');
-            if (res.ok && res.performanceData) {
-              state.performanceData = res.performanceData;
-              renderPerformanceTable();
-            }
-            showToast('Data berhasil disinkronkan dari Google Sheets!', 'success');
+            await syncDashboardFromBackend(false);
           } else {
             await new Promise((r) => setTimeout(r, 700));
             showToast('Mode Demo: data lokal diperbarui. Hubungkan Apps Script di Pengaturan.', 'info');
@@ -1837,6 +1619,33 @@
       });
     });
 
+    // Tarik seluruh data real-time dari Google Sheets
+    async function syncDashboardFromBackend(silent = false) {
+      if (!state.gasUrl) return;
+      const res = await callGasApi('getDashboardData');
+      if (!res.ok) throw new Error(res.error || 'Gagal mengambil data.');
+      if (Array.isArray(res.performanceData) && res.performanceData.length) {
+        state.performanceData = res.performanceData;
+      }
+      if (Array.isArray(res.schedules) && res.schedules.length) {
+        state.schedules = res.schedules;
+      }
+      if (Array.isArray(res.inbox) && res.inbox.length) {
+        state.inbox = res.inbox;
+      }
+      if (Array.isArray(res.updates) && res.updates.length) {
+        state.updates = res.updates;
+      }
+      if (res.apiStatus) renderApiStatusBadges(res.apiStatus);
+
+      renderTimelineUpdates();
+      renderUpcomingSchedules();
+      renderPerformanceTable();
+      renderContentCalendar();
+      renderInbox();
+      if (!silent) showToast('Semua data tersinkron real-time dengan Google Sheets!', 'success');
+    }
+
     function showApp() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-wrapper').classList.remove('hidden');
@@ -1846,6 +1655,9 @@
       renderPerformanceTable();
       renderContentCalendar();
       renderInbox();
+      if (state.gasUrl) {
+        syncDashboardFromBackend(true).catch(() => {});
+      }
     }
   </script>
 </body>
