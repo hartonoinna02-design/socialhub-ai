@@ -3,8 +3,8 @@ name: Deploy SocialHub AI to GitHub Pages
 on:
 push:
 branches:
-- main # Otomatis deploy setiap ada perubahan di branch main
-workflow_dispatch: # Bisa dijalankan manual dari tab Actions
+- main
+workflow_dispatch:
 
 permissions:
 contents: read
