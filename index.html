@@ -369,6 +369,53 @@
 
         <!-- MODUL 1: OVERVIEW -->
         <section id="page-overview" class="page-section space-y-5 fade-in">
+          <!-- BAR FILTER AKUN SOSMED -->
+          <div class="bg-white rounded-xl shadow-card px-4 py-3 border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs text-slate-600 font-medium">
+              <i class="fa-solid fa-layer-group text-brand-600"></i>
+              <span>Tampilan Akun:</span>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <select
+                id="overview-account-select"
+                class="w-full sm:w-72 text-xs font-semibold border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="all">Semua Akun (Gabungan)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- DETAIL AKUN TERPILIH (Muncul saat akun spesifik dipilih) -->
+          <div id="selected-account-detail" class="hidden bg-white rounded-xl shadow-card p-4 border border-brand-100 flex flex-wrap items-center justify-between gap-4 fade-in">
+            <div class="flex items-center gap-3">
+              <div id="detail-account-icon" class="w-11 h-11 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center text-lg">
+                <i class="fa-brands fa-tiktok"></i>
+              </div>
+              <div>
+                <h3 id="detail-account-name" class="text-sm font-bold text-slate-800">-</h3>
+                <p id="detail-account-sub" class="text-[11px] text-slate-400">Detail akun tersinkron</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-5 text-xs">
+              <div>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Followers</p>
+                <p id="detail-account-followers" class="font-bold text-slate-800">-</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Total Likes</p>
+                <p id="detail-account-likes" class="font-bold text-slate-800">0</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Komentar</p>
+                <p id="detail-account-comments" class="font-bold text-slate-800">0</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Video</p>
+                <p id="detail-account-videos" class="font-bold text-slate-800">0</p>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5">
             <div class="bg-white rounded-xl shadow-card p-5 flex items-center justify-between border border-slate-100">
               <div>
@@ -851,6 +898,9 @@
       aiProvider: 'gemini',
       currentPage: 'overview',
       growthChart: null,
+      totalFollowers: null,
+      accounts: [],
+      selectedAccountId: 'all',
       performanceData: [
         { title: '5 Hook Viral untuk Reels & TikTok', platform: 'TikTok', views: 245000, likes: 18400, comments: 940, er: 7.9, date: '24 Des 2026' },
         { title: 'Behind The Scene Setup Studio Minimalis', platform: 'Instagram', views: 128000, likes: 9200, comments: 410, er: 7.5, date: '22 Des 2026' },
@@ -977,80 +1027,80 @@
       const label = state.aiProvider === 'openai' ? 'OpenAI GPT' : 'Google Gemini';
       document.getElementById('topbar-ai-label').textContent = `AI: ${state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini'}`;
       document.getElementById('insight-ai-name').textContent = state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini';
-      document.getElementById('chat-model-badge').textContent = label;
-      const radio = document.querySelector(`input[name="ai-provider"][value="${state.aiProvider}"]`);
-      if (radio) radio.checked = true;
-    }
-
-    function updateConnectionIndicators() {
-      const connected = Boolean(state.gasUrl);
-      const loginStatus = document.getElementById('login-backend-status');
-      const sidebarDot = document.getElementById('sidebar-status-dot');
-      const sidebarText = document.getElementById('sidebar-status-text');
-      const loginHint = document.getElementById('login-hint');
-
-      if (connected) {
-        loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Terhubung ke Google Apps Script`;
-        sidebarDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        sidebarText.textContent = 'Terhubung GAS';
-        loginHint.textContent = 'Masukkan PIN admin yang tersimpan di Apps Script Properties.';
-      } else {
-        loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Mode Demo Lokal (belum terhubung ke Apps Script)`;
-        sidebarDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        sidebarText.textContent = 'Mode Demo';
-        loginHint.innerHTML = `Mode Preview/Demo: gunakan PIN <span class="font-semibold text-slate-600">1234</span>.`;
-      }
-    }
-
-    // ---------- Render Komponen ----------
-    function renderApiStatusBadges(apiStatus = {}) {
-      const platforms = [
-        { key: 'Instagram', icon: 'fa-brands fa-instagram text-pink-500', api: 'Meta Graph API' },
-        { key: 'Facebook', icon: 'fa-brands fa-facebook text-blue-600', api: 'Meta Graph API', label: 'Facebook Page' },
-        { key: 'TikTok', icon: 'fa-brands fa-tiktok text-slate-900', api: 'TikTok Display / Research API' },
-        { key: 'YouTube', icon: 'fa-brands fa-youtube text-red-600', api: 'YouTube Data API v3' },
-        { key: 'Threads', icon: 'fa-brands fa-threads text-slate-800', api: 'Threads API (Meta)' },
-      ];
-
-      let activeCount = 0;
-      platforms.forEach((p) => {
-        const ready = Boolean(apiStatus[p.key]);
-        if (ready) activeCount++;
-        const dot = document.getElementById(`sidebar-dot-${p.key}`);
-        if (dot) {
-          dot.className = ready
-            ? 'w-2 h-2 rounded-full bg-emerald-400'
-            : 'w-2 h-2 rounded-full bg-slate-300';
-        }
+    function renderOverviewAccountDropdown() {
+      const select = document.getElementById('overview-account-select');
+      if (!select) return;
+      const currentVal = state.selectedAccountId || 'all';
+      let html = `<option value="all">Semua Akun (Gabungan)</option>`;
+      state.accounts.forEach((acc) => {
+        const fText = acc.followers != null ? ` (${formatNumber(acc.followers)} followers)` : '';
+        html += `<option value="${escapeHtml(acc.id)}">${escapeHtml(acc.platform)} — ${escapeHtml(acc.label)}${escapeHtml(fText)}</option>`;
       });
+      select.innerHTML = html;
+      select.value = state.accounts.some((a) => a.id === currentVal) ? currentVal : 'all';
+      state.selectedAccountId = select.value;
+    }
 
-      const activePlatformsEl = document.getElementById('kpi-active-platforms');
-      if (activePlatformsEl) {
-        activePlatformsEl.innerHTML = state.gasUrl
-          ? `<i class="fa-regular fa-calendar-check"></i> ${activeCount}/5 platform aktif`
-          : `<i class="fa-regular fa-calendar-check"></i> 5 platform (Demo)`;
+    function getFilteredPerformanceData() {
+      if (state.selectedAccountId === 'all') return state.performanceData;
+      const acc = state.accounts.find((a) => a.id === state.selectedAccountId);
+      if (!acc) return state.performanceData;
+      return state.performanceData.filter((r) => {
+        if (r.platform !== acc.platform) return false;
+        const title = String(r.title || '');
+        if (acc.titlePrefix) return title.startsWith(acc.titlePrefix);
+        return !title.startsWith('[Akun ');
+      });
+    }
+
+    function updateOverviewByAccount() {
+      const detailCard = document.getElementById('selected-account-detail');
+      const filteredRows = getFilteredPerformanceData();
+      const totalViews = filteredRows.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
+      const totalLikes = filteredRows.reduce((sum, r) => sum + (Number(r.likes) || 0), 0);
+      const totalComments = filteredRows.reduce((sum, r) => sum + (Number(r.comments) || 0), 0);
+      const avgEr = filteredRows.length
+        ? (filteredRows.reduce((sum, r) => sum + (Number(r.er) || 0), 0) / filteredRows.length).toFixed(2)
+        : '0';
+
+      if (state.selectedAccountId === 'all') {
+        if (detailCard) detailCard.classList.add('hidden');
+        document.getElementById('kpi-followers').textContent = state.totalFollowers != null ? formatNumber(state.totalFollowers) : '-';
+        const followersSub = document.getElementById('kpi-followers-sub');
+        if (followersSub) {
+          followersSub.className = 'text-[11px] font-medium text-slate-400 mt-1 flex items-center gap-1';
+          followersSub.innerHTML = state.totalFollowers != null
+            ? '<i class="fa-solid fa-check text-emerald-500"></i> Gabungan semua akun'
+            : '<i class="fa-solid fa-heart text-rose-400"></i> Total Likes: ' + formatNumber(totalLikes);
+        }
+      } else {
+        const acc = state.accounts.find((a) => a.id === state.selectedAccountId);
+        if (acc && detailCard) {
+          const meta = getPlatformMeta(acc.platform);
+          detailCard.classList.remove('hidden');
+          const iconEl = document.getElementById('detail-account-icon');
+          iconEl.className = `w-11 h-11 rounded-xl ${meta.bg} ${meta.color} flex items-center justify-center text-lg`;
+          iconEl.innerHTML = `<i class="${meta.icon}"></i>`;
+          document.getElementById('detail-account-name').textContent = `${acc.label} (${acc.accountLabel || acc.platform})`;
+          document.getElementById('detail-account-sub').textContent = `${acc.platform} • Data real-time dari Google Sheets`;
+          document.getElementById('detail-account-followers').textContent = acc.followers != null ? formatNumber(acc.followers) : '-';
+          document.getElementById('detail-account-likes').textContent = formatNumber(totalLikes);
+          document.getElementById('detail-account-comments').textContent = formatNumber(totalComments);
+          document.getElementById('detail-account-videos').textContent = String(filteredRows.length);
+
+          document.getElementById('kpi-followers').textContent = acc.followers != null ? formatNumber(acc.followers) : '-';
+          const followersSub = document.getElementById('kpi-followers-sub');
+          if (followersSub) {
+            followersSub.className = 'text-[11px] font-medium text-slate-500 mt-1 flex items-center gap-1';
+            followersSub.innerHTML = `<i class="${meta.icon}"></i> ${escapeHtml(acc.label)}`;
+          }
+        }
       }
 
-      const container = document.getElementById('api-status-list');
-      if (!container) return;
-      container.innerHTML = platforms
-        .map((p) => {
-          const ready = Boolean(apiStatus[p.key]);
-          const badgeClass = ready ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
-          const badgeText = ready ? 'Terhubung' : 'Menunggu Token';
-          return `
-            <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
-              <div class="flex items-center gap-3">
-                <i class="${p.icon} text-lg w-5 text-center"></i>
-                <div>
-                  <p class="text-xs font-semibold text-slate-800">${p.label || p.key}</p>
-                  <p class="text-[10px] text-slate-400">${p.api}</p>
-                </div>
-              </div>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
-            </div>`;
-        })
-        .join('');
+      document.getElementById('kpi-views').textContent = formatNumber(totalViews);
+      document.getElementById('kpi-engagement').textContent = avgEr + '%';
+      renderGrowthChart(document.getElementById('chart-metric-filter')?.value || 'views');
+      renderPerformanceTable();
     }
 
     function renderGrowthChart(metric = 'views') {
@@ -1060,7 +1110,7 @@
 
       // Saat terhubung ke GAS, tampilkan grafik real-time dari data Google Sheets
       if (state.gasUrl) {
-        const items = state.performanceData.slice(0, 10).reverse();
+        const items = getFilteredPerformanceData().slice(0, 10).reverse();
         const labels = items.length ? items.map((r) => String(r.title || '').slice(0, 16) + (String(r.title || '').length > 16 ? '...' : '')) : ['Belum ada data'];
         const values = items.length
           ? items.map((r) => (metric === 'followers' ? Number(r.likes) || 0 : Number(r.views) || 0))
@@ -1175,7 +1225,7 @@
       const query = (document.getElementById('global-search').value || '').toLowerCase();
       const tbody = document.getElementById('performance-table-body');
 
-      const rows = state.performanceData.filter((row) => {
+      const rows = getFilteredPerformanceData().filter((row) => {
         const matchPlatform = filter === 'all' || row.platform === filter;
         const matchQuery = !query || String(row.title || '').toLowerCase().includes(query) || String(row.platform || '').toLowerCase().includes(query);
         return matchPlatform && matchQuery;
@@ -1431,30 +1481,15 @@
       state.schedules = Array.isArray(res.schedules) ? res.schedules : [];
       state.inbox = Array.isArray(res.inbox) ? res.inbox : [];
       state.updates = Array.isArray(res.updates) ? res.updates : [];
+      state.totalFollowers = res.totalFollowers != null ? Number(res.totalFollowers) : null;
+      state.accounts = Array.isArray(res.accounts) ? res.accounts : [];
       if (res.apiStatus) renderApiStatusBadges(res.apiStatus);
 
-      // Hitung ulang KPI real-time dari data tersinkron
-      const totalViews = state.performanceData.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
-      const totalLikes = state.performanceData.reduce((sum, r) => sum + (Number(r.likes) || 0), 0);
-      const avgEr = state.performanceData.length
-        ? (state.performanceData.reduce((sum, r) => sum + (Number(r.er) || 0), 0) / state.performanceData.length).toFixed(2)
-        : '0';
-      document.getElementById('kpi-followers').textContent = res.totalFollowers != null ? formatNumber(res.totalFollowers) : '-';
-      const followersSub = document.getElementById('kpi-followers-sub');
-      if (followersSub) {
-        followersSub.className = 'text-[11px] font-medium text-slate-400 mt-1 flex items-center gap-1';
-        followersSub.innerHTML = res.totalFollowers != null
-          ? '<i class="fa-solid fa-check text-emerald-500"></i> Data real-time'
-          : '<i class="fa-solid fa-heart text-rose-400"></i> Total Likes: ' + formatNumber(totalLikes);
-      }
-      document.getElementById('kpi-views').textContent = formatNumber(totalViews);
-      document.getElementById('kpi-engagement').textContent = avgEr + '%';
       document.getElementById('kpi-scheduled').textContent = state.schedules.length;
-
-      renderGrowthChart(document.getElementById('chart-metric-filter')?.value || 'views');
+      renderOverviewAccountDropdown();
+      updateOverviewByAccount();
       renderTimelineUpdates();
       renderUpcomingSchedules();
-      renderPerformanceTable();
       renderContentCalendar();
       renderInbox();
       if (!silent) showToast('Semua data tersinkron real-time dengan Google Sheets!', 'success');
@@ -1582,6 +1617,10 @@
       document.getElementById('sidebar-overlay').addEventListener('click', () => toggleMobileSidebar(false));
 
       // Filter chart & tabel
+      document.getElementById('overview-account-select').addEventListener('change', (e) => {
+        state.selectedAccountId = e.target.value;
+        updateOverviewByAccount();
+      });
       document.getElementById('chart-metric-filter').addEventListener('change', (e) => renderGrowthChart(e.target.value));
       document.getElementById('perf-platform-filter').addEventListener('change', renderPerformanceTable);
       document.getElementById('global-search').addEventListener('input', renderPerformanceTable);
