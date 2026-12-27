@@ -1027,6 +1027,82 @@
       const label = state.aiProvider === 'openai' ? 'OpenAI GPT' : 'Google Gemini';
       document.getElementById('topbar-ai-label').textContent = `AI: ${state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini'}`;
       document.getElementById('insight-ai-name').textContent = state.aiProvider === 'openai' ? 'OpenAI' : 'Gemini';
+      const badge = document.getElementById('chat-model-badge');
+      if (badge) badge.textContent = label;
+    }
+
+    function updateConnectionIndicators() {
+      const connected = Boolean(state.gasUrl);
+      const sidebarDot = document.getElementById('sidebar-status-dot');
+      const sidebarText = document.getElementById('sidebar-status-text');
+      const loginStatus = document.getElementById('login-backend-status');
+      const loginHint = document.getElementById('login-hint');
+
+      if (sidebarDot) {
+        sidebarDot.className = `w-1.5 h-1.5 rounded-full ${connected ? 'bg-emerald-500' : 'bg-amber-400'}`;
+      }
+      if (sidebarText) {
+        sidebarText.textContent = connected ? 'Terhubung GAS' : 'Mode Demo';
+      }
+      if (loginStatus) {
+        loginStatus.innerHTML = connected
+          ? '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Terhubung ke Google Apps Script'
+          : '<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Mode Demo Lokal (belum terhubung ke Apps Script)';
+      }
+      if (loginHint) {
+        loginHint.innerHTML = connected
+          ? 'Masukkan PIN admin sesuai <span class="font-semibold text-slate-600">ADMIN_PIN</span> di Apps Script.'
+          : 'Mode Preview/Demo: gunakan PIN <span class="font-semibold text-slate-600">1234</span>.';
+      }
+    }
+
+    function renderApiStatusBadges(statusMap) {
+      const defaults = {
+        Instagram: false,
+        Facebook: false,
+        TikTok: false,
+        YouTube: false,
+        Threads: false,
+      };
+      const statuses = statusMap ? { ...defaults, ...statusMap } : defaults;
+      const platforms = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'Threads'];
+      let activeCount = 0;
+
+      platforms.forEach((p) => {
+        const isActive = Boolean(statuses[p]);
+        if (isActive) activeCount++;
+        const dot = document.getElementById(`sidebar-dot-${p}`);
+        if (dot) {
+          dot.className = `w-2 h-2 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-300'}`;
+        }
+      });
+
+      const activeText = document.getElementById('kpi-active-platforms');
+      if (activeText) {
+        activeText.innerHTML = `<i class="fa-regular fa-calendar-check"></i> ${activeCount}/5 platform aktif`;
+      }
+
+      const listEl = document.getElementById('api-status-list');
+      if (listEl) {
+        listEl.innerHTML = platforms.map((p) => {
+          const meta = getPlatformMeta(p);
+          const isActive = Boolean(statuses[p]);
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg ${meta.bg} ${meta.color} flex items-center justify-center text-sm">
+                  <i class="${meta.icon}"></i>
+                </span>
+                <span class="text-xs font-semibold text-slate-700">${escapeHtml(p)}</span>
+              </div>
+              <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-200 text-slate-500'}">
+                ${isActive ? 'Terhubung' : 'Belum Diatur'}
+              </span>
+            </div>`;
+        }).join('');
+      }
+    }
+
     function renderOverviewAccountDropdown() {
       const select = document.getElementById('overview-account-select');
       if (!select) return;
