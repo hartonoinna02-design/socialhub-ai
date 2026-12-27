@@ -595,6 +595,30 @@
           <div class="bg-white rounded-xl shadow-card border border-slate-100 overflow-hidden">
             <div class="p-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
               <div>
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                  <i class="fa-solid fa-trophy text-amber-500"></i>
+                  <span>Top 3 Video Terbaik</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-600">Analisa AI & Data</span>
+                </h2>
+                <p id="top-videos-subtitle" class="text-xs text-slate-400 mt-0.5">
+                  Peringkat otomatis berdasarkan kombinasi Views, Likes, Komentar & Engagement Rate
+                </p>
+              </div>
+              <button
+                id="analyze-top-videos-btn"
+                type="button"
+                class="px-3 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-600 text-xs font-semibold rounded-lg transition flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Analisa Mendalam AI</span>
+              </button>
+            </div>
+            <div id="top-videos-grid" class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-card border border-slate-100 overflow-hidden">
+            <div class="p-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
+              <div>
                 <h2 class="text-sm font-bold text-slate-800">Performa Konten Terbaru</h2>
                 <p class="text-xs text-slate-400">Ringkasan postingan terbaik lintas platform</p>
               </div>
@@ -660,16 +684,25 @@
             <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-bold text-slate-800">Unified Inbox & Komentar</h2>
-                <p class="text-xs text-slate-400">Kelola balasan komentar penting dari 5 platform di satu tempat</p>
+                <p class="text-xs text-slate-400">Kelola & balas komentar tiap akun sosmed langsung dari website</p>
               </div>
-              <select id="inbox-platform-filter" class="text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="all">Semua Platform</option>
-                <option value="Instagram">Instagram</option>
-                <option value="Facebook">Facebook</option>
-                <option value="TikTok">TikTok</option>
-                <option value="YouTube">YouTube</option>
-                <option value="Threads">Threads</option>
-              </select>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="inbox-account-select" class="text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="all">Semua Akun</option>
+                </select>
+                <select id="inbox-platform-filter" class="text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="all">Semua Platform</option>
+                  <option value="Instagram">Instagram</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="YouTube">YouTube</option>
+                  <option value="Threads">Threads</option>
+                </select>
+              </div>
+            </div>
+            <div class="px-5 py-2.5 bg-blue-50/70 border-b border-blue-100 text-[11px] text-blue-700 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info shrink-0"></i>
+              <span>Balas komentar otomatis ke platform aktif untuk <strong>YouTube, Instagram, Facebook & Threads</strong> (setelah API terhubung). <strong>TikTok Display API</strong> saat ini hanya mendukung total jumlah komentar.</span>
             </div>
             <div id="inbox-list" class="divide-y divide-slate-100"></div>
           </div>
@@ -1115,126 +1148,198 @@
       select.innerHTML = html;
       select.value = state.accounts.some((a) => a.id === currentVal) ? currentVal : 'all';
       state.selectedAccountId = select.value;
+
+      // Sinkronkan juga dropdown filter akun di Unified Inbox
+      const inboxAccSelect = document.getElementById('inbox-account-select');
+      if (inboxAccSelect) {
+        const prevInboxAcc = inboxAccSelect.value || 'all';
+        let inboxHtml = `<option value="all">Semua Akun</option>`;
+        state.accounts.forEach((acc) => {
+          inboxHtml += `<option value="${escapeHtml(acc.label)}">${escapeHtml(acc.platform)} — ${escapeHtml(acc.label)}</option>`;
+        });
+        inboxAccSelect.innerHTML = inboxHtml;
+        inboxAccSelect.value = state.accounts.some((a) => a.label === prevInboxAcc) ? prevInboxAcc : 'all';
+      }
     }
 
-    function getFilteredPerformanceData() {
-      if (state.selectedAccountId === 'all') return state.performanceData;
+    // ---------- Top 3 Video Berdasarkan Skor Data & Analisa AI ----------
+    function getFilteredPerformanceBySelectedAccount() {
+      if (!state.selectedAccountId || state.selectedAccountId === 'all') {
+        return state.performanceData;
+      }
       const acc = state.accounts.find((a) => a.id === state.selectedAccountId);
       if (!acc) return state.performanceData;
-      return state.performanceData.filter((r) => {
-        if (r.platform !== acc.platform) return false;
-        const title = String(r.title || '');
-        if (acc.titlePrefix) return title.startsWith(acc.titlePrefix);
-        return !title.startsWith('[Akun ');
+
+      return state.performanceData.filter((item) => {
+        if (item.platform !== acc.platform) return false;
+        const titleStr = String(item.title || '');
+        if (acc.titlePrefix) {
+          return titleStr.startsWith(acc.titlePrefix);
+        }
+        // Akun utama (tanpa prefix "[Akun X] ")
+        return !/^\[Akun \d+\]\s/.test(titleStr);
       });
     }
 
-    function updateOverviewByAccount() {
-      const detailCard = document.getElementById('selected-account-detail');
-      const filteredRows = getFilteredPerformanceData();
-      const totalViews = filteredRows.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
-      const totalLikes = filteredRows.reduce((sum, r) => sum + (Number(r.likes) || 0), 0);
-      const totalComments = filteredRows.reduce((sum, r) => sum + (Number(r.comments) || 0), 0);
-      const avgEr = filteredRows.length
-        ? (filteredRows.reduce((sum, r) => sum + (Number(r.er) || 0), 0) / filteredRows.length).toFixed(2)
-        : '0';
+    function getTop3VideosWithAiScore(items) {
+      if (!items || !items.length) return [];
+      const maxViews = Math.max(...items.map((i) => Number(i.views) || 0), 1);
+      const maxEr = Math.max(...items.map((i) => Number(i.er) || 0), 1);
+      const maxLikes = Math.max(...items.map((i) => Number(i.likes) || 0), 1);
 
-      if (state.selectedAccountId === 'all') {
-        if (detailCard) detailCard.classList.add('hidden');
-        document.getElementById('kpi-followers').textContent = state.totalFollowers != null ? formatNumber(state.totalFollowers) : '-';
-        const followersSub = document.getElementById('kpi-followers-sub');
-        if (followersSub) {
-          followersSub.className = 'text-[11px] font-medium text-slate-400 mt-1 flex items-center gap-1';
-          followersSub.innerHTML = state.totalFollowers != null
-            ? '<i class="fa-solid fa-check text-emerald-500"></i> Gabungan semua akun'
-            : '<i class="fa-solid fa-heart text-rose-400"></i> Total Likes: ' + formatNumber(totalLikes);
+      const scored = items.map((item) => {
+        const views = Number(item.views) || 0;
+        const likes = Number(item.likes) || 0;
+        const comments = Number(item.comments) || 0;
+        const er = Number(item.er) || 0;
+
+        // Bobot komposit: 45% Views, 35% ER, 20% Likes
+        const rawScore = (views / maxViews) * 45 + (er / maxEr) * 35 + (likes / maxLikes) * 20;
+        const aiScore = Math.max(1, Math.min(100, Math.round(rawScore)));
+
+        let reason = 'Performa seimbang antara jangkauan dan interaksi.';
+        if (er / maxEr >= 0.9 && views / maxViews >= 0.85) {
+          reason = 'Viral & engaging: Views tinggi sekaligus interaksi sangat kuat.';
+        } else if (er / maxEr >= 0.9) {
+          reason = 'Engagement Rate tertinggi — cocok untuk dijadikan format ulang.';
+        } else if (views / maxViews >= 0.9) {
+          reason = 'Jangkauan (Views) paling besar — hook pembuka efektif.';
+        } else if (comments > 0 && comments / Math.max(likes, 1) >= 0.08) {
+          reason = 'Memicu banyak diskusi di kolom komentar.';
         }
-      } else {
-        const acc = state.accounts.find((a) => a.id === state.selectedAccountId);
-        if (acc && detailCard) {
-          const meta = getPlatformMeta(acc.platform);
-          detailCard.classList.remove('hidden');
-          const iconEl = document.getElementById('detail-account-icon');
-          iconEl.className = `w-11 h-11 rounded-xl ${meta.bg} ${meta.color} flex items-center justify-center text-lg`;
-          iconEl.innerHTML = `<i class="${meta.icon}"></i>`;
-          document.getElementById('detail-account-name').textContent = `${acc.label} (${acc.accountLabel || acc.platform})`;
-          document.getElementById('detail-account-sub').textContent = `${acc.platform} • Data real-time dari Google Sheets`;
-          document.getElementById('detail-account-followers').textContent = acc.followers != null ? formatNumber(acc.followers) : '-';
-          document.getElementById('detail-account-likes').textContent = formatNumber(totalLikes);
-          document.getElementById('detail-account-comments').textContent = formatNumber(totalComments);
-          document.getElementById('detail-account-videos').textContent = String(filteredRows.length);
 
-          document.getElementById('kpi-followers').textContent = acc.followers != null ? formatNumber(acc.followers) : '-';
-          const followersSub = document.getElementById('kpi-followers-sub');
-          if (followersSub) {
-            followersSub.className = 'text-[11px] font-medium text-slate-500 mt-1 flex items-center gap-1';
-            followersSub.innerHTML = `<i class="${meta.icon}"></i> ${escapeHtml(acc.label)}`;
-          }
-        }
-      }
+        return { ...item, views, likes, comments, er, aiScore, reason };
+      });
 
-      document.getElementById('kpi-views').textContent = formatNumber(totalViews);
-      document.getElementById('kpi-engagement').textContent = avgEr + '%';
-      renderGrowthChart(document.getElementById('chart-metric-filter')?.value || 'views');
-      renderPerformanceTable();
+      return scored.sort((a, b) => b.aiScore - a.aiScore || b.views - a.views).slice(0, 3);
     }
 
-    function renderGrowthChart(metric = 'views') {
-      const ctx = document.getElementById('growthChart');
-      if (!ctx) return;
-      if (state.growthChart) state.growthChart.destroy();
+    function renderTopVideos() {
+      const grid = document.getElementById('top-videos-grid');
+      const subtitle = document.getElementById('top-videos-subtitle');
+      if (!grid) return;
 
-      // Saat terhubung ke GAS, tampilkan grafik real-time dari data Google Sheets
-      if (state.gasUrl) {
-        const items = getFilteredPerformanceData().slice(0, 10).reverse();
-        const labels = items.length ? items.map((r) => String(r.title || '').slice(0, 16) + (String(r.title || '').length > 16 ? '...' : '')) : ['Belum ada data'];
-        const values = items.length
-          ? items.map((r) => (metric === 'followers' ? Number(r.likes) || 0 : Number(r.views) || 0))
-          : [0];
-        const dsLabel = metric === 'followers' ? 'Likes per Video (Real-time)' : 'Views per Video (Real-time)';
+      const filtered = getFilteredPerformanceBySelectedAccount();
+      const top3 = getTop3VideosWithAiScore(filtered);
 
-        state.growthChart = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels,
-            datasets: [
-              {
-                label: dsLabel,
-                data: values,
-                borderColor: '#4083f2',
-                backgroundColor: 'rgba(64,131,242,0.16)',
-                fill: true,
-                tension: 0.35,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
-            },
-            scales: {
-              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, color: '#94a3b8' } },
-              x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#94a3b8' } },
-            },
-          },
-        });
+      const selectedAcc = state.accounts.find((a) => a.id === state.selectedAccountId);
+      if (subtitle) {
+        subtitle.textContent = selectedAcc
+          ? `Top 3 video untuk ${selectedAcc.platform} — ${selectedAcc.label} berdasarkan kombinasi Views, Likes, Komentar & ER`
+          : 'Top 3 video dari seluruh akun terhubung berdasarkan kombinasi Views, Likes, Komentar & ER';
+      }
+
+      if (!top3.length) {
+        grid.innerHTML = `
+          <div class="md:col-span-3 p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            Belum ada data video untuk akun ini. Klik <strong>Sync Data</strong> terlebih dahulu.
+          </div>`;
         return;
       }
 
-      const labels = ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const datasets = metric === 'followers'
-        ? [
-            { label: 'TikTok', data: [18, 22, 27, 31, 36, 42, 49], borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.08)', fill: true, tension: 0.4 },
-            { label: 'Instagram', data: [25, 27, 30, 32, 35, 39, 43], borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.08)', fill: true, tension: 0.4 },
-            { label: 'YouTube', data: [10, 12, 13, 15, 17, 19, 22], borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.08)', fill: true, tension: 0.4 },
-          ]
-        : [
-            { label: 'TikTok', data: [120, 190, 150, 260, 220, 310, 380], borderColor: '#4083f2', backgroundColor: 'rgba(64,131,242,0.18)', fill: true, tension: 0.45 },
-            { label: 'Instagram', data: [90, 130, 180, 140, 200, 240, 270], borderColor: '#74c655', backgroundColor: 'rgba(116,198,85,0.16)', fill: true, tension: 0.45 },
-            { label: 'YouTube', data: [45, 70, 85, 110, 95, 140, 165], borderColor: '#f87171', backgroundColor: 'rgba(248,113,113,0.14)', fill: true, tension: 0.45 },
-          ];
+      const rankStyles = [
+        { badge: 'bg-amber-100 text-amber-700 border-amber-200', ring: 'border-amber-200 bg-amber-50/30', label: '#1' },
+        { badge: 'bg-slate-200 text-slate-700 border-slate-300', ring: 'border-slate-200 bg-white', label: '#2' },
+        { badge: 'bg-orange-100 text-orange-700 border-orange-200', ring: 'border-orange-200 bg-white', label: '#3' },
+      ];
+
+      grid.innerHTML = top3.map((v, idx) => {
+        const meta = getPlatformMeta(v.platform);
+        const rank = rankStyles[idx] || rankStyles[2];
+        return `
+          <div class="rounded-xl border ${rank.ring} p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${rank.badge}">
+                  <i class="fa-solid fa-crown text-[10px]"></i> ${rank.label}
+                </span>
+                <span class="text-[11px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
+                  AI Score ${v.aiScore}/100
+                </span>
+              </div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="w-5 h-5 rounded-md ${meta.bg} ${meta.color} flex items-center justify-center text-[11px] shrink-0">
+                  <i class="${meta.icon}"></i>
+                </span>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase">${escapeHtml(v.platform)} • ${escapeHtml(v.date || '-')}</span>
+              </div>
+              <h3 class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug">
+                ${escapeHtml(v.title || 'Tanpa Judul')}
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                <i class="fa-solid fa-sparkles text-amber-400 mr-1"></i>${escapeHtml(v.reason)}
+              </p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+              <div>
+                <p class="text-[10px] text-slate-400">Views</p>
+                <p class="text-xs font-bold text-slate-800">${formatNumber(v.views)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">Likes</p>
+                <p class="text-xs font-bold text-slate-800">${formatNumber(v.likes)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">ER</p>
+                <p class="text-xs font-bold text-emerald-600">${v.er}%</p>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ---------- Helper API Google Apps Script ----------
+    async function callGasApi(action, payload = {}) {
+      if (!state.gasUrl) throw new Error('URL Google Apps Script belum diatur.');
+      const res = await fetch(state.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    // ---------- Render Grafik Pertumbuhan ----------
+    function renderGrowthChart(metric = 'views', itemsOverride = null) {
+      const canvas = document.getElementById('growthChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+
+      if (state.growthChart) {
+        state.growthChart.destroy();
+      }
+
+      const sourceItems = itemsOverride || getFilteredPerformanceBySelectedAccount();
+      let labels = [];
+      let datasets = [];
+
+      if (state.gasUrl || sourceItems.length) {
+        const sliced = sourceItems.slice(0, 10).reverse();
+        labels = sliced.map((i) => {
+          const t = String(i.title || 'Video');
+          return t.length > 16 ? t.substring(0, 16) + '...' : t;
+        });
+        const values = sliced.map((i) => (metric === 'followers' ? Number(i.likes) || 0 : Number(i.views) || 0));
+        datasets = [
+          {
+            label: metric === 'followers' ? 'Likes per Video' : 'Views per Video (Real-time)',
+            data: values,
+            borderColor: '#4083f2',
+            backgroundColor: 'rgba(64, 131, 242, 0.12)',
+            tension: 0.4,
+            fill: true,
+            pointRadius: 3,
+          },
+        ];
+      } else {
+        labels = ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        datasets = [
+          { label: 'TikTok', data: [120, 190, 150, 260, 220, 310, 380], borderColor: '#4083f2', backgroundColor: 'rgba(64, 131, 242, 0.12)', tension: 0.4, fill: true },
+          { label: 'Instagram', data: [90, 130, 180, 140, 200, 240, 270], borderColor: '#22c55e', backgroundColor: 'rgba(34, 197, 94, 0.08)', tension: 0.4, fill: true },
+          { label: 'YouTube', data: [45, 70, 85, 110, 95, 140, 165], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.08)', tension: 0.4, fill: true },
+        ];
+      }
 
       state.growthChart = new Chart(ctx, {
         type: 'line',
@@ -1243,221 +1348,238 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            legend: { position: 'top', labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } },
           },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, color: '#94a3b8' } },
-            x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#94a3b8' } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
           },
         },
       });
     }
 
+    // ---------- Update KPI & Detail Berdasarkan Akun Terpilih ----------
+    function updateOverviewByAccount() {
+      const detailCard = document.getElementById('selected-account-detail');
+      const items = getFilteredPerformanceBySelectedAccount();
+      const totalViews = items.reduce((s, i) => s + (Number(i.views) || 0), 0);
+      const totalLikes = items.reduce((s, i) => s + (Number(i.likes) || 0), 0);
+      const totalComments = items.reduce((s, i) => s + (Number(i.comments) || 0), 0);
+      const avgEr = items.length ? (items.reduce((s, i) => s + (Number(i.er) || 0), 0) / items.length).toFixed(2) : '0';
+
+      const selectedAcc = state.accounts.find((a) => a.id === state.selectedAccountId);
+      if (selectedAcc) {
+        if (detailCard) {
+          detailCard.classList.remove('hidden');
+          const meta = getPlatformMeta(selectedAcc.platform);
+          document.getElementById('detail-account-icon').className = `w-11 h-11 rounded-xl ${meta.bg} ${meta.color} flex items-center justify-center text-lg`;
+          document.getElementById('detail-account-icon').innerHTML = `<i class="${meta.icon}"></i>`;
+          document.getElementById('detail-account-name').textContent = `${selectedAcc.platform} — ${selectedAcc.label}`;
+          document.getElementById('detail-account-sub').textContent = `Detail akun tersinkron (${selectedAcc.accountLabel || selectedAcc.platform})`;
+          document.getElementById('detail-account-followers').textContent = selectedAcc.followers != null ? formatNumber(selectedAcc.followers) : '-';
+          document.getElementById('detail-account-likes').textContent = formatNumber(selectedAcc.likes != null ? selectedAcc.likes : totalLikes);
+          document.getElementById('detail-account-comments').textContent = formatNumber(selectedAcc.comments != null ? selectedAcc.comments : totalComments);
+          document.getElementById('detail-account-videos').textContent = String(selectedAcc.videoCount != null ? selectedAcc.videoCount : items.length);
+        }
+        document.getElementById('kpi-followers').textContent = selectedAcc.followers != null ? formatNumber(selectedAcc.followers) : '-';
+        const followersSub = document.getElementById('kpi-followers-sub');
+        if (followersSub) {
+          followersSub.className = 'text-[11px] font-medium text-brand-600 mt-1 flex items-center gap-1';
+          followersSub.innerHTML = `<i class="fa-solid fa-heart text-rose-500"></i> Total Likes: ${formatNumber(totalLikes)}`;
+        }
+      } else {
+        if (detailCard) detailCard.classList.add('hidden');
+        document.getElementById('kpi-followers').textContent = state.totalFollowers != null ? formatNumber(state.totalFollowers) : (state.gasUrl ? '-' : '128.4K');
+        const followersSub = document.getElementById('kpi-followers-sub');
+        if (followersSub) {
+          followersSub.className = 'text-[11px] font-medium text-rose-500 mt-1 flex items-center gap-1';
+          followersSub.innerHTML = `<i class="fa-solid fa-heart"></i> Total Likes: ${formatNumber(totalLikes)}`;
+        }
+      }
+
+      document.getElementById('kpi-views').textContent = formatNumber(totalViews);
+      document.getElementById('kpi-engagement').textContent = `${avgEr}%`;
+      renderGrowthChart(document.getElementById('chart-metric-filter')?.value || 'views', items);
+      renderPerformanceTable();
+    }
+
+    // ---------- Render Timeline Aktivitas ----------
     function renderTimelineUpdates() {
       const container = document.getElementById('timeline-updates');
       if (!container) return;
-      container.innerHTML = state.updates.slice(0, 4).map((u) => `
+      if (!state.updates.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada aktivitas terbaru.</p>`;
+        return;
+      }
+      container.innerHTML = state.updates.slice(0, 5).map((u) => `
         <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full ${u.color || 'bg-brand-500'} text-white flex items-center justify-center text-xs shrink-0">
-            <i class="${u.icon || 'fa-solid fa-bell'}"></i>
+          <div class="w-8 h-8 rounded-full ${escapeHtml(u.color || 'bg-brand-500')} text-white flex items-center justify-center text-xs shrink-0">
+            <i class="${escapeHtml(u.icon || 'fa-solid fa-bell')}"></i>
           </div>
           <div class="min-w-0 flex-1">
             <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(u.title)}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(u.desc)}</p>
-            <p class="text-[10px] text-slate-400 mt-1">${escapeHtml(u.time)}</p>
+            <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(u.desc)}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(u.time)}</p>
           </div>
         </div>
       `).join('');
     }
 
+    // ---------- Render Jadwal Terdekat ----------
     function renderUpcomingSchedules() {
       const container = document.getElementById('upcoming-schedule-list');
+      const badge = document.getElementById('nav-badge-schedule');
+      if (badge) badge.textContent = String(state.schedules.length);
       if (!container) return;
-      const items = state.schedules.slice(0, 4);
-      if (!items.length) {
+      if (!state.schedules.length) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal konten.</p>`;
         return;
       }
-      container.innerHTML = items.map((s) => {
+      container.innerHTML = state.schedules.slice(0, 4).map((s) => {
         const meta = getPlatformMeta(s.platform);
         return `
-          <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-lg ${meta.bg} ${meta.color} flex items-center justify-center text-xs shrink-0">
-              <i class="${meta.icon}"></i>
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg ${meta.bg} ${meta.color} flex items-center justify-center text-sm shrink-0">
+                <i class="${meta.icon}"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(s.title)}</p>
+                <p class="text-[10px] text-slate-400">${escapeHtml(s.date)}</p>
+              </div>
             </div>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(s.title)}</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">
-                <i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(String(s.date || '').replace('T', ' '))}
-              </p>
-            </div>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${getStatusBadgeClass(s.status)}">${escapeHtml(s.status)}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${getStatusBadgeClass(s.status)}">${escapeHtml(s.status)}</span>
           </div>`;
       }).join('');
     }
 
+    // ---------- Render Tabel Performa Konten ----------
     function renderPerformanceTable() {
-      const filter = document.getElementById('perf-platform-filter').value;
-      const query = (document.getElementById('global-search').value || '').toLowerCase();
       const tbody = document.getElementById('performance-table-body');
+      if (!tbody) return;
 
-      const rows = getFilteredPerformanceData().filter((row) => {
-        const matchPlatform = filter === 'all' || row.platform === filter;
-        const matchQuery = !query || String(row.title || '').toLowerCase().includes(query) || String(row.platform || '').toLowerCase().includes(query);
-        return matchPlatform && matchQuery;
+      const platformFilter = document.getElementById('perf-platform-filter')?.value || 'all';
+      const search = (document.getElementById('global-search')?.value || '').trim().toLowerCase();
+
+      const filtered = getFilteredPerformanceBySelectedAccount().filter((item) => {
+        const matchPlatform = platformFilter === 'all' || item.platform === platformFilter;
+        const matchSearch = !search || String(item.title || '').toLowerCase().includes(search) || String(item.platform || '').toLowerCase().includes(search);
+        return matchPlatform && matchSearch;
       });
 
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Tidak ada data yang cocok.</td></tr>`;
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-6 text-center text-xs text-slate-400">Belum ada data performa yang cocok.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map((r) => {
-        const meta = getPlatformMeta(r.platform);
+      tbody.innerHTML = filtered.map((item) => {
+        const meta = getPlatformMeta(item.platform);
         return `
           <tr class="hover:bg-slate-50/70 transition">
-            <td class="px-5 py-3.5 font-medium text-slate-800 max-w-xs truncate">${escapeHtml(r.title)}</td>
-            <td class="px-4 py-3.5">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${meta.bg} ${meta.color}">
-                <i class="${meta.icon}"></i> ${escapeHtml(r.platform)}
+            <td class="px-5 py-3 font-medium text-slate-800 max-w-xs truncate">${escapeHtml(item.title)}</td>
+            <td class="px-4 py-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium ${meta.color}">
+                <i class="${meta.icon}"></i> ${escapeHtml(item.platform)}
               </span>
             </td>
-            <td class="px-4 py-3.5 font-semibold text-slate-700">${formatNumber(r.views)}</td>
-            <td class="px-4 py-3.5 text-slate-600">${formatNumber(r.likes)}</td>
-            <td class="px-4 py-3.5 text-slate-600">${formatNumber(r.comments)}</td>
-            <td class="px-4 py-3.5"><span class="font-semibold text-emerald-600">${escapeHtml(r.er)}%</span></td>
-            <td class="px-5 py-3.5 text-slate-400">${escapeHtml(r.date)}</td>
+            <td class="px-4 py-3 font-semibold text-slate-700">${formatNumber(item.views)}</td>
+            <td class="px-4 py-3 text-slate-600">${formatNumber(item.likes)}</td>
+            <td class="px-4 py-3 text-slate-600">${formatNumber(item.comments)}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-semibold">${escapeHtml(item.er)}%</span></td>
+            <td class="px-5 py-3 text-slate-400 whitespace-nowrap">${escapeHtml(item.date)}</td>
           </tr>`;
       }).join('');
     }
 
+    // ---------- Render Content Calendar ----------
     function renderContentCalendar() {
-      const pFilter = document.getElementById('calendar-platform-filter').value;
-      const sFilter = document.getElementById('calendar-status-filter').value;
       const grid = document.getElementById('content-calendar-grid');
+      if (!grid) return;
+
+      const platformFilter = document.getElementById('calendar-platform-filter')?.value || 'all';
+      const statusFilter = document.getElementById('calendar-status-filter')?.value || 'all';
 
       const filtered = state.schedules.filter((s) => {
-        const matchP = pFilter === 'all' || s.platform === pFilter;
-        const matchS = sFilter === 'all' || s.status === sFilter;
-        return matchP && matchS;
+        const matchPlatform = platformFilter === 'all' || s.platform === platformFilter;
+        const matchStatus = statusFilter === 'all' || s.status === statusFilter;
+        return matchPlatform && matchStatus;
       });
 
-      document.getElementById('nav-badge-schedule').textContent = state.schedules.length;
-      document.getElementById('kpi-scheduled').textContent = state.schedules.length;
-
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl p-8 text-center text-xs text-slate-400 border border-slate-100">Belum ada konten untuk filter ini.</div>`;
+        grid.innerHTML = `<div class="md:col-span-2 xl:col-span-3 p-8 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-100">Belum ada jadwal konten yang cocok.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map((s) => {
         const meta = getPlatformMeta(s.platform);
-        const statusClass = getStatusBadgeClass(s.status);
         return `
-          <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 flex flex-col justify-between">
+          <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full ${meta.bg} ${meta.color}">
-                  <i class="${meta.icon}"></i> ${escapeHtml(s.platform)}
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold ${meta.color}">
+                  <span class="w-6 h-6 rounded-lg ${meta.bg} flex items-center justify-center"><i class="${meta.icon}"></i></span>
+                  ${escapeHtml(s.platform)}
                 </span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${statusClass}">
-                  ${escapeHtml(s.status)}
-                </span>
+                <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(s.status)}">${escapeHtml(s.status)}</span>
               </div>
-              <h3 class="text-sm font-bold text-slate-800 mb-1.5">${escapeHtml(s.title)}</h3>
-              <p class="text-xs text-slate-500 leading-relaxed mb-4">${escapeHtml(s.caption || 'Belum ada caption.')}</p>
+              <h3 class="text-sm font-bold text-slate-800">${escapeHtml(s.title)}</h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${escapeHtml(s.caption || 'Belum ada caption.')}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-              <span><i class="fa-regular fa-calendar mr-1"></i> ${escapeHtml(String(s.date || '').replace('T', ' '))}</span>
-              <button onclick="deleteSchedule('${escapeHtml(s.id)}')" class="text-rose-500 hover:underline font-medium">Hapus</button>
+              <span><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(s.date)}</span>
             </div>
           </div>`;
       }).join('');
     }
 
+    // ---------- Render Unified Inbox ----------
     function renderInbox() {
-      const pFilter = document.getElementById('inbox-platform-filter').value;
-      const container = document.getElementById('inbox-list');
-      const items = state.inbox.filter((item) => pFilter === 'all' || item.platform === pFilter);
+      const list = document.getElementById('inbox-list');
+      const badge = document.getElementById('nav-badge-inbox');
+      const unrepliedCount = state.inbox.filter((i) => i.status !== 'Dibalas').length;
+      if (badge) badge.textContent = String(unrepliedCount);
+      if (!list) return;
 
-      const unreadCount = state.inbox.filter((i) => i.status === 'Belum Dibalas').length;
-      document.getElementById('nav-badge-inbox').textContent = unreadCount;
+      const platformFilter = document.getElementById('inbox-platform-filter')?.value || 'all';
+      const accountFilter = document.getElementById('inbox-account-select')?.value || 'all';
 
-      if (!items.length) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Tidak ada komentar untuk platform ini.</div>`;
+      const filtered = state.inbox.filter((item) => {
+        const matchPlatform = platformFilter === 'all' || item.platform === platformFilter;
+        const matchAccount = accountFilter === 'all' || item.account === accountFilter;
+        return matchPlatform && matchAccount;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Belum ada komentar atau pesan yang masuk.</div>`;
         return;
       }
 
-      container.innerHTML = items.map((item) => {
+      list.innerHTML = filtered.map((item) => {
         const meta = getPlatformMeta(item.platform);
-        const isReplied = item.status === 'Dibalas';
+        const replied = item.status === 'Dibalas';
         return `
-          <div class="p-5 hover:bg-slate-50/70 transition space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-full ${meta.bg} ${meta.color} flex items-center justify-center text-xs">
+          <div class="p-5 space-y-3 hover:bg-slate-50/60 transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full ${meta.bg} ${meta.color} flex items-center justify-center text-sm shrink-0">
                   <i class="${meta.icon}"></i>
-                </span>
-                <span class="text-xs font-bold text-slate-800">${escapeHtml(item.user)}</span>
-                <span class="text-[10px] text-slate-400">• ${escapeHtml(item.time)}</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.user)} <span class="font-normal text-slate-400">• ${escapeHtml(item.platform)}${item.account ? ' (' + escapeHtml(item.account) + ')' : ''}</span></p>
+                  <p class="text-[10px] text-slate-400">${escapeHtml(item.time)}</p>
+                </div>
               </div>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${isReplied ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
-                ${escapeHtml(item.status)}
-              </span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${replied ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">${escapeHtml(item.status)}</span>
             </div>
-            <p class="text-xs text-slate-600 pl-9">${escapeHtml(item.text)}</p>
-            <div class="pl-9 flex flex-wrap items-center gap-2">
-              <input
-                id="reply-input-${escapeHtml(item.id)}"
-                type="text"
-                placeholder="Tulis balasan cepat..."
-                class="flex-1 min-w-[180px] text-xs border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
-              />
-              <button
-                onclick="sendReply('${escapeHtml(item.id)}')"
-                class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition"
-              >
-                Balas
-              </button>
+            <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(item.text)}</p>
+            ${replied && item.reply ? `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100 text-[11px] text-emerald-800"><strong>Balasan kamu:</strong> ${escapeHtml(item.reply)}</div>` : ''}
+            <div class="flex items-center gap-2 pt-1">
+              <input id="reply-input-${escapeHtml(item.id)}" type="text" placeholder="Tulis balasan langsung..." class="flex-1 text-xs border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <button type="button" onclick="sendReply('${escapeHtml(item.id)}')" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition shrink-0">Balas</button>
             </div>
           </div>`;
       }).join('');
     }
-
-    // ---------- Integrasi Backend (Google Apps Script) ----------
-    async function callGasApi(action, payload = {}) {
-      if (!state.gasUrl) throw new Error('URL Apps Script belum diatur.');
-      const response = await fetch(state.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, ...payload }),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return await response.json();
-    }
-
-    async function deleteSchedule(id) {
-      const previous = [...state.schedules];
-      state.schedules = state.schedules.filter((s) => String(s.id) !== String(id));
-      renderContentCalendar();
-      renderUpcomingSchedules();
-
-      if (state.gasUrl) {
-        try {
-          const res = await callGasApi('deleteSchedule', { id });
-          if (!res.ok) throw new Error(res.error || 'Gagal menghapus di server.');
-          showToast('Jadwal konten dihapus dari Google Sheets.', 'success');
-        } catch (err) {
-          state.schedules = previous;
-          renderContentCalendar();
-          renderUpcomingSchedules();
-          showToast(`Gagal menghapus jadwal: ${err.message}`, 'error');
-        }
-      } else {
-        showToast('Jadwal konten dihapus (Mode Demo lokal).', 'info');
-      }
-    }
-
     async function sendReply(id) {
       const input = document.getElementById(`reply-input-${id}`);
       const text = (input && input.value ? input.value : '').trim();
@@ -1470,16 +1592,28 @@
 
       if (state.gasUrl) {
         try {
-          const res = await callGasApi('replyInbox', { id, replyText: text });
+          const res = await callGasApi('replyInbox', {
+            id,
+            replyText: text,
+            platform: target.platform,
+            externalCommentId: target.externalId || '',
+          });
           if (!res.ok) throw new Error(res.error || 'Gagal menyimpan balasan.');
           target.status = 'Dibalas';
+          target.reply = text;
           renderInbox();
-          showToast(`Balasan untuk ${target.user} tersimpan di Google Sheets!`, 'success');
+          showToast(
+            res.apiReplied
+              ? `Balasan terkirim ke ${target.platform} & tersimpan di Google Sheets!`
+              : `Balasan untuk ${target.user} tersimpan di Google Sheets!`,
+            'success'
+          );
         } catch (err) {
           showToast(`Gagal mengirim balasan: ${err.message}`, 'error');
         }
       } else {
         target.status = 'Dibalas';
+        target.reply = text;
         renderInbox();
         showToast(`Balasan terkirim ke ${target.user} (Mode Demo lokal).`, 'success');
       }
@@ -1564,6 +1698,7 @@
       document.getElementById('kpi-scheduled').textContent = state.schedules.length;
       renderOverviewAccountDropdown();
       updateOverviewByAccount();
+      renderTopVideos();
       renderTimelineUpdates();
       renderUpcomingSchedules();
       renderContentCalendar();
@@ -1596,6 +1731,7 @@
       renderTimelineUpdates();
       renderUpcomingSchedules();
       renderPerformanceTable();
+      renderTopVideos();
       renderContentCalendar();
       renderInbox();
       renderApiStatusBadges();
@@ -1696,12 +1832,30 @@
       document.getElementById('overview-account-select').addEventListener('change', (e) => {
         state.selectedAccountId = e.target.value;
         updateOverviewByAccount();
+        renderTopVideos();
+      });
+      document.getElementById('analyze-top-videos-btn').addEventListener('click', () => {
+        const filtered = getFilteredPerformanceBySelectedAccount();
+        const top3 = getTop3VideosWithAiScore(filtered);
+        if (!top3.length) {
+          showToast('Belum ada data video untuk dianalisa AI.', 'warning');
+          return;
+        }
+        const selectedAcc = state.accounts.find((a) => a.id === state.selectedAccountId);
+        const label = selectedAcc ? `${selectedAcc.platform} - ${selectedAcc.label}` : 'Semua Akun';
+        const listText = top3
+          .map((v, i) => `${i + 1}. "${v.title}" (${v.platform}) — Views: ${v.views}, Likes: ${v.likes}, Komentar: ${v.comments}, ER: ${v.er}%, Skor: ${v.aiScore}/100`)
+          .join('\n');
+        const prompt = `Analisa Top 3 video terbaik untuk akun ${label} berikut ini. Jelaskan pola kenapa 3 video ini berhasil dan beri 3 ide konten lanjutan yang mirip:\n${listText}`;
+        navigateTo('ai');
+        handleAiPrompt(prompt);
       });
       document.getElementById('chart-metric-filter').addEventListener('change', (e) => renderGrowthChart(e.target.value));
       document.getElementById('perf-platform-filter').addEventListener('change', renderPerformanceTable);
       document.getElementById('global-search').addEventListener('input', renderPerformanceTable);
       document.getElementById('calendar-platform-filter').addEventListener('change', renderContentCalendar);
       document.getElementById('calendar-status-filter').addEventListener('change', renderContentCalendar);
+      document.getElementById('inbox-account-select').addEventListener('change', renderInbox);
       document.getElementById('inbox-platform-filter').addEventListener('change', renderInbox);
 
       // Modal tambah konten
