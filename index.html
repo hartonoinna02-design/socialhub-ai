@@ -560,19 +560,19 @@
                   />
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span id="health-score-value" class="text-3xl font-bold text-slate-800">86</span>
-                  <span class="text-[10px] font-medium text-emerald-600">Sangat Sehat</span>
+                  <span id="health-score-value" class="text-3xl font-bold text-slate-800">-</span>
+                  <span id="health-score-label" class="text-[10px] font-medium text-emerald-600">Menunggu Data</span>
                 </div>
               </div>
 
               <div class="w-full grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-xs mb-3">
                 <div>
                   <p class="text-slate-400">Konsistensi</p>
-                  <p class="font-bold text-slate-700 mt-0.5">Tinggi</p>
+                  <p id="health-consistency" class="font-bold text-slate-700 mt-0.5">-</p>
                 </div>
                 <div>
                   <p class="text-slate-400">API Status</p>
-                  <p class="font-bold text-emerald-600 mt-0.5">5/5 Siap</p>
+                  <p id="health-api-status" class="font-bold text-slate-500 mt-0.5">0/5 Aktif</p>
                 </div>
               </div>
 
@@ -581,14 +581,25 @@
               </button>
             </div>
 
-            <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-sm font-bold text-slate-800">Jadwal Terdekat</h2>
-                <button onclick="navigateTo('calendar')" class="text-[11px] font-semibold text-brand-600 hover:underline">
-                  Lihat Semua
-                </button>
+            <div class="bg-white rounded-xl shadow-card p-5 border border-slate-100 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-regular fa-lightbulb text-amber-500"></i>
+                    <span>Ide Konten AI</span>
+                  </h2>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-50 text-brand-600">Next Post</span>
+                </div>
+                <div id="ai-content-ideas-list" class="space-y-3"></div>
               </div>
-              <div id="upcoming-schedule-list" class="space-y-3.5"></div>
+              <button
+                id="generate-ai-ideas-btn"
+                type="button"
+                class="mt-4 w-full py-2 text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition flex items-center justify-center gap-1.5"
+              >
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Generate Ide Baru via AI</span>
+              </button>
             </div>
           </div>
 
@@ -934,6 +945,7 @@
       totalFollowers: null,
       accounts: [],
       selectedAccountId: 'all',
+      activeApiCount: 0,
       performanceData: [
         { title: '5 Hook Viral untuk Reels & TikTok', platform: 'TikTok', views: 245000, likes: 18400, comments: 940, er: 7.9, date: '24 Des 2026' },
         { title: 'Behind The Scene Setup Studio Minimalis', platform: 'Instagram', views: 128000, likes: 9200, comments: 410, er: 7.5, date: '22 Des 2026' },
@@ -1113,6 +1125,13 @@
       const activeText = document.getElementById('kpi-active-platforms');
       if (activeText) {
         activeText.innerHTML = `<i class="fa-regular fa-calendar-check"></i> ${activeCount}/5 platform aktif`;
+      }
+
+      state.activeApiCount = activeCount;
+      const healthApiEl = document.getElementById('health-api-status');
+      if (healthApiEl) {
+        healthApiEl.textContent = `${activeCount}/5 Aktif`;
+        healthApiEl.className = `font-bold mt-0.5 ${activeCount > 0 ? 'text-emerald-600' : 'text-slate-500'}`;
       }
 
       const listEl = document.getElementById('api-status-list');
@@ -1399,8 +1418,137 @@
 
       document.getElementById('kpi-views').textContent = formatNumber(totalViews);
       document.getElementById('kpi-engagement').textContent = `${avgEr}%`;
+      renderAccountHealthScore(items, Number(avgEr));
+      renderAiContentIdeas(items);
       renderGrowthChart(document.getElementById('chart-metric-filter')?.value || 'views', items);
       renderPerformanceTable();
+    }
+
+    // ---------- Format Waktu & Log Aktivitas Agar Mudah Dibaca ----------
+    function formatActivityTime(rawTime) {
+      if (!rawTime) return '-';
+      const d = new Date(rawTime);
+      if (isNaN(d.getTime())) return String(rawTime);
+      return d.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).replace(',', ' •') + ' WIB';
+    }
+
+    function formatActivityDesc(rawDesc) {
+      const text = String(rawDesc || '');
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) return text;
+      try {
+        const parsed = JSON.parse(jsonMatch[0]);
+        const parts = [];
+        Object.keys(parsed).forEach((key) => {
+          const val = String(parsed[key] || '');
+          if (val.startsWith('OK')) {
+            parts.push(`${key}: ${val}`);
+          } else if (val.toLowerCase().includes('gagal')) {
+            parts.push(`${key}: perlu refresh`);
+          }
+        });
+        return parts.length ? parts.join(' • ') : 'Sinkronisasi selesai.';
+      } catch (e) {
+        return text;
+      }
+    }
+
+    // ---------- Hitung Account Health Score Otomatis ----------
+    function renderAccountHealthScore(items, avgEr) {
+      const valEl = document.getElementById('health-score-value');
+      const labelEl = document.getElementById('health-score-label');
+      const ringEl = document.getElementById('health-gauge-ring');
+      const consEl = document.getElementById('health-consistency');
+      if (!valEl || !labelEl || !ringEl) return;
+
+      const count = items.length;
+      if (!count) {
+        valEl.textContent = '-';
+        labelEl.textContent = 'Menunggu Data';
+        labelEl.className = 'text-[10px] font-medium text-slate-400';
+        ringEl.setAttribute('stroke', '#cbd5e1');
+        ringEl.setAttribute('stroke-dashoffset', '314.16');
+        if (consEl) consEl.textContent = '-';
+        return;
+      }
+
+      const erScore = Math.min(45, (avgEr / 10) * 45);
+      const countScore = Math.min(30, (count / 5) * 30);
+      const apiScore = state.activeApiCount > 0 ? 25 : (state.gasUrl ? 10 : 20);
+      const totalScore = Math.max(20, Math.min(100, Math.round(erScore + countScore + apiScore)));
+
+      let statusLabel = 'Perlu Optimasi';
+      let colorHex = '#f59e0b';
+      let textClass = 'text-amber-600';
+      if (totalScore >= 80) {
+        statusLabel = 'Sangat Sehat';
+        colorHex = '#22c55e';
+        textClass = 'text-emerald-600';
+      } else if (totalScore >= 60) {
+        statusLabel = 'Cukup Baik';
+        colorHex = '#4083f2';
+        textClass = 'text-brand-600';
+      }
+
+      const offset = 314.16 - (314.16 * totalScore) / 100;
+      valEl.textContent = String(totalScore);
+      labelEl.textContent = statusLabel;
+      labelEl.className = `text-[10px] font-medium ${textClass}`;
+      ringEl.setAttribute('stroke', colorHex);
+      ringEl.setAttribute('stroke-dashoffset', String(offset.toFixed(1)));
+
+      if (consEl) {
+        consEl.textContent = count >= 5 ? 'Tinggi' : count >= 3 ? 'Sedang' : 'Rendah';
+      }
+    }
+
+    // ---------- Render Daftar Ide Konten AI ----------
+    function renderAiContentIdeas(items) {
+      const container = document.getElementById('ai-content-ideas-list');
+      if (!container) return;
+
+      const top = getTop3VideosWithAiScore(items)[0];
+      const platform = top ? top.platform : 'TikTok';
+      const topicHint = top && top.title
+        ? String(top.title).replace(/^\[Akun \d+\]\s*/, '').slice(0, 32)
+        : 'konten terbaikmu';
+
+      const ideas = [
+        {
+          icon: 'fa-solid fa-repeat',
+          tag: 'Sekuel Top Video',
+          title: `Buat Part 2 dari "${topicHint}${top && String(top.title).length > 32 ? '...' : ''}"`,
+          desc: `Gunakan hook 3 detik pertama yang mirip agar retensi tetap tinggi.`,
+        },
+        {
+          icon: 'fa-solid fa-circle-question',
+          tag: 'Q&A Interaktif',
+          title: `Jawab pertanyaan populer di ${platform}`,
+          desc: `Format balasan singkat efektif menaikkan komentar & ER.`,
+        },
+        {
+          icon: 'fa-solid fa-list-check',
+          tag: 'Listicle Cepat',
+          title: `3 Tips singkat dalam 20–30 detik`,
+          desc: `Cocok untuk jam tayang utama 19:00–21:00 WIB.`,
+        },
+      ];
+
+      container.innerHTML = ideas.map((idea) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 hover:border-brand-200 transition">
+          <div class="flex items-center gap-1.5 mb-1">
+            <i class="${idea.icon} text-[10px] text-brand-600"></i>
+            <span class="text-[10px] font-semibold text-brand-600 uppercase">${escapeHtml(idea.tag)}</span>
+          </div>
+          <p class="text-xs font-bold text-slate-800 leading-snug">${escapeHtml(idea.title)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(idea.desc)}</p>
+        </div>
+      `).join('');
     }
 
     // ---------- Render Timeline Aktivitas ----------
@@ -1418,8 +1566,8 @@
           </div>
           <div class="min-w-0 flex-1">
             <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(u.title)}</p>
-            <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(u.desc)}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(u.time)}</p>
+            <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(formatActivityDesc(u.desc))}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(formatActivityTime(u.time))}</p>
           </div>
         </div>
       `).join('');
@@ -1732,6 +1880,8 @@
       renderUpcomingSchedules();
       renderPerformanceTable();
       renderTopVideos();
+      renderAccountHealthScore(state.performanceData, 0);
+      renderAiContentIdeas(state.performanceData);
       renderContentCalendar();
       renderInbox();
       renderApiStatusBadges();
@@ -1847,6 +1997,17 @@
           .map((v, i) => `${i + 1}. "${v.title}" (${v.platform}) — Views: ${v.views}, Likes: ${v.likes}, Komentar: ${v.comments}, ER: ${v.er}%, Skor: ${v.aiScore}/100`)
           .join('\n');
         const prompt = `Analisa Top 3 video terbaik untuk akun ${label} berikut ini. Jelaskan pola kenapa 3 video ini berhasil dan beri 3 ide konten lanjutan yang mirip:\n${listText}`;
+        navigateTo('ai');
+        handleAiPrompt(prompt);
+      });
+      document.getElementById('generate-ai-ideas-btn').addEventListener('click', () => {
+        const filtered = getFilteredPerformanceBySelectedAccount();
+        const selectedAcc = state.accounts.find((a) => a.id === state.selectedAccountId);
+        const label = selectedAcc ? `${selectedAcc.platform} - ${selectedAcc.label}` : 'semua akun saya';
+        const topTitles = getTop3VideosWithAiScore(filtered)
+          .map((v, i) => `${i + 1}. "${v.title}" (${v.views} views, ER ${v.er}%)`)
+          .join('\n');
+        const prompt = `Buatkan 5 ide konten berikutnya yang siap produksi untuk ${label} lengkap dengan hook 3 detik pertama & ide caption singkat, berdasarkan performa video terbaik saya:\n${topTitles || '(belum ada data video)'}`;
         navigateTo('ai');
         handleAiPrompt(prompt);
       });
