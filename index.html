@@ -1366,11 +1366,22 @@
       if (!state.gasUrl) return;
       const res = await callGasApi('getDashboardData');
       if (!res.ok) throw new Error(res.error || 'Gagal mengambil data.');
-      if (Array.isArray(res.performanceData) && res.performanceData.length) state.performanceData = res.performanceData;
-      if (Array.isArray(res.schedules) && res.schedules.length) state.schedules = res.schedules;
-      if (Array.isArray(res.inbox) && res.inbox.length) state.inbox = res.inbox;
-      if (Array.isArray(res.updates) && res.updates.length) state.updates = res.updates;
+
+      // Bersihkan data dummy: tampilkan hanya data asli dari Google Sheets
+      state.performanceData = Array.isArray(res.performanceData) ? res.performanceData : [];
+      state.schedules = Array.isArray(res.schedules) ? res.schedules : [];
+      state.inbox = Array.isArray(res.inbox) ? res.inbox : [];
+      state.updates = Array.isArray(res.updates) ? res.updates : [];
       if (res.apiStatus) renderApiStatusBadges(res.apiStatus);
+
+      // Hitung ulang KPI real-time dari data tersinkron
+      const totalViews = state.performanceData.reduce((sum, r) => sum + (Number(r.views) || 0), 0);
+      const avgEr = state.performanceData.length
+        ? (state.performanceData.reduce((sum, r) => sum + (Number(r.er) || 0), 0) / state.performanceData.length).toFixed(2)
+        : '0';
+      document.getElementById('kpi-views').textContent = formatNumber(totalViews);
+      document.getElementById('kpi-engagement').textContent = avgEr + '%';
+      document.getElementById('kpi-scheduled').textContent = state.schedules.length;
 
       renderTimelineUpdates();
       renderUpcomingSchedules();
@@ -1383,6 +1394,18 @@
     function showApp() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-wrapper').classList.remove('hidden');
+
+      // Jika terhubung ke GAS, kosongkan data dummy agar hanya menampilkan data sinkron
+      if (state.gasUrl) {
+        state.performanceData = [];
+        state.schedules = [];
+        state.inbox = [];
+        state.updates = [];
+        document.getElementById('kpi-views').textContent = '0';
+        document.getElementById('kpi-engagement').textContent = '0%';
+        document.getElementById('kpi-scheduled').textContent = '0';
+      }
+
       renderGrowthChart('views');
       renderTimelineUpdates();
       renderUpcomingSchedules();
