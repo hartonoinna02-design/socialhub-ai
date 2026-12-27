@@ -496,28 +496,32 @@
                   </div>
                   <span class="px-2 py-0.5 text-[10px] font-semibold bg-brand-600 text-white rounded-md">AKTIF</span>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                  Konten video pendek di <strong>TikTok</strong> dan <strong>Instagram Reels</strong> menyumbang <strong>64%</strong> dari total reach minggu ini. Jam posting paling optimal berada di rentang <strong>19:00 – 21:00 WIB</strong>.
+                <p id="insight-summary-text" class="text-xs text-slate-600 leading-relaxed mb-3">
+                  Menunggu data sinkronisasi untuk menganalisa performa akun...
                 </p>
+                <div id="insight-action-box" class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100 text-[11px] text-emerald-800 leading-relaxed mb-3">
+                  <i class="fa-solid fa-bolt mr-1"></i>
+                  <span id="insight-action-text">Klik Sync Data untuk melihat saran aksi otomatis.</span>
+                </div>
                 <div class="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl mb-4">
                   <div>
-                    <p class="text-[11px] text-slate-400">Best Platform</p>
-                    <p class="text-sm font-bold text-slate-800 mt-0.5">TikTok</p>
+                    <p class="text-[11px] text-slate-400">Rata-rata Views</p>
+                    <p id="insight-avg-views" class="text-sm font-bold text-slate-800 mt-0.5">-</p>
                   </div>
                   <div>
-                    <p class="text-[11px] text-slate-400">Best Format</p>
-                    <p class="text-sm font-bold text-slate-800 mt-0.5">Short Video</p>
+                    <p class="text-[11px] text-slate-400">Rasio Like/View</p>
+                    <p id="insight-like-ratio" class="text-sm font-bold text-slate-800 mt-0.5">-</p>
                   </div>
                 </div>
               </div>
 
               <div>
                 <div class="flex items-center justify-between text-xs mb-1.5">
-                  <span class="text-slate-500 font-medium">Target Bulanan (1.5M / 2M)</span>
-                  <span class="font-bold text-brand-600">75%</span>
+                  <span id="insight-target-label" class="text-slate-500 font-medium">Target Views (0 / 1.000)</span>
+                  <span id="insight-target-pct" class="font-bold text-brand-600">0%</span>
                 </div>
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
-                  <div class="h-full bg-brand-600 rounded-full" style="width: 75%"></div>
+                  <div id="insight-target-bar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
                 <button onclick="navigateTo('ai')" class="w-full py-2 text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition flex items-center justify-center gap-1.5">
                   <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -1418,10 +1422,67 @@
 
       document.getElementById('kpi-views').textContent = formatNumber(totalViews);
       document.getElementById('kpi-engagement').textContent = `${avgEr}%`;
+      renderAiPerformanceInsight(items, totalViews, totalLikes, Number(avgEr));
       renderAccountHealthScore(items, Number(avgEr));
       renderAiContentIdeas(items);
       renderGrowthChart(document.getElementById('chart-metric-filter')?.value || 'views', items);
       renderPerformanceTable();
+    }
+
+    // ---------- Render Kartu AI Performance Insight Real-time ----------
+    function renderAiPerformanceInsight(items, totalViews, totalLikes, avgEr) {
+      const summaryEl = document.getElementById('insight-summary-text');
+      const actionBoxEl = document.getElementById('insight-action-box');
+      const actionTextEl = document.getElementById('insight-action-text');
+      const avgViewsEl = document.getElementById('insight-avg-views');
+      const likeRatioEl = document.getElementById('insight-like-ratio');
+      const targetLabelEl = document.getElementById('insight-target-label');
+      const targetPctEl = document.getElementById('insight-target-pct');
+      const targetBarEl = document.getElementById('insight-target-bar');
+      if (!summaryEl || !avgViewsEl || !likeRatioEl) return;
+
+      if (!items || !items.length) {
+        summaryEl.textContent = 'Belum ada data video untuk akun ini. Klik Sync Data untuk melihat analisa otomatis.';
+        if (actionTextEl) actionTextEl.textContent = 'Sinkronkan data terlebih dahulu agar AI bisa memberi rekomendasi.';
+        avgViewsEl.textContent = '-';
+        likeRatioEl.textContent = '-';
+        if (targetLabelEl) targetLabelEl.textContent = 'Target Views (0 / 1.0K)';
+        if (targetPctEl) targetPctEl.textContent = '0%';
+        if (targetBarEl) targetBarEl.style.width = '0%';
+        return;
+      }
+
+      const avgViews = Math.round(totalViews / items.length);
+      const maxViews = Math.max(...items.map((i) => Number(i.views) || 0), 0);
+      const topShare = totalViews > 0 ? Math.round((maxViews / totalViews) * 100) : 0;
+      const likeRatio = totalViews > 0 ? ((totalLikes / totalViews) * 100).toFixed(1) : '0.0';
+
+      summaryEl.innerHTML = `Rata-rata video meraih <strong>${formatNumber(avgViews)} views</strong> dengan <strong>ER ${avgEr.toFixed(2)}%</strong>. Video teratas menyumbang <strong>${topShare}%</strong> dari total jangkauan.`;
+
+      if (actionBoxEl && actionTextEl) {
+        if (avgEr >= 10) {
+          actionBoxEl.className = 'p-2.5 rounded-lg bg-emerald-50 border border-emerald-100 text-[11px] text-emerald-800 leading-relaxed mb-3';
+          actionTextEl.textContent = 'Interaksi sangat kuat! Pertahankan format ini dan tingkatkan konsistensi upload.';
+        } else if (avgEr >= 5) {
+          actionBoxEl.className = 'p-2.5 rounded-lg bg-blue-50 border border-blue-100 text-[11px] text-blue-800 leading-relaxed mb-3';
+          actionTextEl.textContent = 'Performa stabil. Tambahkan CTA singkat di akhir video untuk mendorong komentar.';
+        } else {
+          actionBoxEl.className = 'p-2.5 rounded-lg bg-amber-50 border border-amber-100 text-[11px] text-amber-800 leading-relaxed mb-3';
+          actionTextEl.textContent = 'Coba perkuat hook 3 detik pertama agar retensi penonton meningkat.';
+        }
+      }
+
+      avgViewsEl.textContent = formatNumber(avgViews);
+      likeRatioEl.textContent = `${likeRatio}%`;
+
+      // Hitung target milestone views otomatis yang realistis
+      const milestones = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2000000];
+      const nextTarget = milestones.find((m) => m > totalViews) || Math.ceil((totalViews + 100000) / 100000) * 100000;
+      const pct = Math.min(100, Math.round((totalViews / nextTarget) * 100));
+
+      if (targetLabelEl) targetLabelEl.textContent = `Target Views (${formatNumber(totalViews)} / ${formatNumber(nextTarget)})`;
+      if (targetPctEl) targetPctEl.textContent = `${pct}%`;
+      if (targetBarEl) targetBarEl.style.width = `${pct}%`;
     }
 
     // ---------- Format Waktu & Log Aktivitas Agar Mudah Dibaca ----------
@@ -1880,6 +1941,7 @@
       renderUpcomingSchedules();
       renderPerformanceTable();
       renderTopVideos();
+      renderAiPerformanceInsight(state.performanceData, 0, 0, 0);
       renderAccountHealthScore(state.performanceData, 0);
       renderAiContentIdeas(state.performanceData);
       renderContentCalendar();
